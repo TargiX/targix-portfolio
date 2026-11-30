@@ -41,13 +41,5 @@
     "shadcn": "^4.7.0",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "pnpm": {
-    "overrides": {
-      "js-yaml": ">=3.15.2 <4",
-      "@babel/core": ">=7.29.1 <8",
-      "browserslist": ">=4.28.7",
-      "baseline-browser-mapping": ">=2.11.0"
-    }
   }
 }
