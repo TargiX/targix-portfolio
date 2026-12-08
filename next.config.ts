@@ -19,13 +19,10 @@ const nextConfig: NextConfig = {
       permanent: true,
     }];
   },
-  // Reverse-proxy PostHog through our own origin so analytics survive ad-blockers.
-  async rewrites() {
-    return [
-      { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
-      { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },
-    ];
-  },
+  // PostHog proxying moved to src/app/ingest/[...path]/route.ts: Next.js does
+  // not apply headers() to external rewrite responses, so rewrites() left the
+  // /ingest/* proxy without the baseline security headers. The route handler
+  // proxies and stamps them.
   // PostHog's API routes are sensitive to trailing-slash redirects.
   skipTrailingSlashRedirect: true,
   // Baseline security headers on every response. No Content-Security-Policy
