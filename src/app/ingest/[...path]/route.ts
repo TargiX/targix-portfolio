@@ -18,7 +18,10 @@ const BASELINE_HEADERS: Record<string, string> = {
 
 // Never forwarded upstream; also drop content-length because the forwarded
 // body is a fresh stream, and accept-encoding so the upstream response body is
-// uncompressed and its length/encoding headers stay truthful.
+// uncompressed and its length/encoding headers stay truthful. `expect` is
+// dropped because the handler answers with its own fetch: forwarding
+// `Expect: 100-continue` to undici makes the upstream wait for a body
+// confirmation this proxy never sends, which stalls the request.
 const STRIP_REQUEST_HEADERS = new Set([
   "host",
   "connection",
@@ -27,6 +30,7 @@ const STRIP_REQUEST_HEADERS = new Set([
   "upgrade",
   "content-length",
   "accept-encoding",
+  "expect",
 ]);
 
 // Hop-by-hop and transport headers must not be copied onto the handler response.
@@ -68,6 +72,10 @@ async function proxy(request: NextRequest): Promise<Response> {
       method: request.method,
       headers,
       body,
+      // Propagate client cancellation: if the browser disconnects mid-upload,
+      // the upstream request is aborted instead of draining the payload for a
+      // client that will never read the response.
+      signal: request.signal,
       // @ts-expect-error -- duplex is required by undici when streaming a body
       duplex: "half",
       redirect: "manual",
