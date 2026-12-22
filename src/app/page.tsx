@@ -194,7 +194,7 @@ export default function Home() {
                 <span aria-hidden className="absolute -bottom-3 -left-3 size-5 rounded-bl-[4px] border-b border-l border-[var(--accent)]" />
               </figure>
               <figcaption className="mx-auto mt-3 max-w-[340px] text-right font-mono text-[10px] lowercase tracking-[0.1em] text-fg-dim">
-                ilya moskovkin · frontend &amp; design engineering
+                ilya moskovkin · product engineer
               </figcaption>
             </aside>
           </div>
@@ -284,7 +284,7 @@ export default function Home() {
                 </span>
               </a>
               <p className="mt-3 max-w-[48ch] text-[13px] leading-relaxed text-fg-muted">
-                Available for senior frontend and design-engineering roles. Remote from Vietnam.
+                Available for product engineering roles. Remote from Vietnam.
               </p>
             </div>
 

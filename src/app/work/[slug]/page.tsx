@@ -182,7 +182,7 @@ function CaseContactCTA({ caseTitle }: { caseTitle: string }) {
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-[58ch]">
           <p className="mb-3 font-mono text-[11px] lowercase tracking-[0.08em] text-fg-dim">
-            available for senior frontend / product engineering
+            available for product engineering
           </p>
           <h2 className="m-0 font-sans text-[30px] font-medium leading-[1.08] tracking-[-0.02em] text-fg sm:text-[38px]">
             Need this level of product UI in your team?
