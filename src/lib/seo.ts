@@ -5,15 +5,15 @@ export const SITE = {
   url: "https://ilyamoskovkin.com",
   name: "Ilya Moskovkin Portfolio",
   author: "Ilya Moskovkin",
-  title: "Ilya Moskovkin · Senior Frontend Engineer",
+  title: "Ilya Moskovkin · Product Engineer",
   description:
-    "Senior frontend engineer building React, Next.js, Vue, Nuxt, TypeScript, AI workflow, dashboard, and visual-editor interfaces.",
+    "Product engineer building React, Next.js, Vue, Nuxt, TypeScript, AI workflow, dashboard, and visual-editor interfaces.",
   shortDescription:
-    "Senior frontend engineer for complex SaaS UI, AI workflows, and design systems. Production interfaces in React/Next.js and Vue/Nuxt. Remote, UTC+7.",
+    "Product engineer for complex SaaS UI, AI workflows, and design systems. Production interfaces in React/Next.js and Vue/Nuxt. Remote, UTC+7.",
   locale: "en_US",
   keywords: [
     "Ilya Moskovkin",
-    "Senior Frontend Engineer",
+    "Product Engineer",
     "Frontend Developer",
     "React",
     "Next.js",
@@ -83,7 +83,7 @@ export function getHomeJsonLd(projects: readonly Project[] = []) {
     "@id": absoluteUrl("/#person"),
     name: SITE.author,
     url: SITE.url,
-    jobTitle: "Senior Frontend Engineer",
+    jobTitle: "Product Engineer",
     description: SITE.shortDescription,
     sameAs: socialLinks,
     knowsAbout: SITE.keywords.filter((keyword) => keyword !== SITE.author),

@@ -1,0 +1,314 @@
+/* A lit studio instead of the site's dark shell: the interface is photographed as an object. */
+.root {
+  --ink: #0d2439;
+  --ink-soft: #2c4a60;
+  --wall: #b7d2de;
+  --signal: #a93a0c;
+  position: relative;
+  color: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
+  background: var(--wall);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.root[data-mode="live"] .canvas {
+  opacity: 1;
+}
+
+.canvas canvas {
+  display: block;
+}
+
+.story {
+  position: relative;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+.story a,
+.story button {
+  pointer-events: auto;
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 0 clamp(20px, 4.4vw, 72px);
+}
+
+.copy {
+  width: min(24vw, 350px);
+}
+
+.overview {
+  align-items: flex-end;
+  padding-bottom: 64px;
+}
+
+.overview .note {
+  max-width: 15em;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-exploded), sans-serif;
+  font-stretch: 118%;
+  font-weight: 560;
+  font-size: clamp(34px, 3.5vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-exploded), sans-serif;
+  font-stretch: 118%;
+  font-weight: 560;
+  font-size: clamp(26px, 2.3vw, 38px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.note {
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.date {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.links a,
+.bar a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.root a:focus-visible,
+.bar a:focus-visible,
+.label button:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.bar {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  padding: 22px clamp(20px, 4.4vw, 72px);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d2439;
+}
+
+/* ── labels on the open stack ── */
+.labels {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.label button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 0 5px 9px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.label::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 1.5px;
+  height: var(--leader, 20px);
+  background: var(--ink);
+}
+
+.label button:hover {
+  color: var(--signal);
+}
+
+/* ── keyboard access to the buttons painted on the card ── */
+.controls {
+  position: absolute;
+  left: clamp(20px, 4.4vw, 72px);
+  bottom: 24px;
+}
+
+.controls button {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.controls button:focus-visible {
+  opacity: 1;
+  outline: 2.5px solid #fff;
+  outline-offset: 2px;
+}
+
+.status {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  margin: 0;
+  max-width: min(90vw, 560px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.status[data-on] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.still {
+  display: none;
+}
+
+/* ── phone and portrait tablet: object above, words below ── */
+@media (max-aspect-ratio: 105/100) {
+  .section {
+    align-items: flex-end;
+    padding-bottom: clamp(44px, 9svh, 90px);
+  }
+
+  .copy {
+    width: min(100%, 520px);
+  }
+
+  .title {
+    font-size: clamp(32px, 9vw, 56px);
+  }
+
+  .name {
+    font-size: clamp(26px, 7vw, 40px);
+  }
+
+  .label button {
+    font-size: 12.5px;
+  }
+}
+
+/* ── still page: reduced motion, no WebGL, or a slow GPU ── */
+.root[data-mode="still"] .stage {
+  display: none;
+}
+
+.root[data-mode="still"] .story {
+  margin-top: 0;
+  padding: 90px 0 60px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.root[data-mode="still"] .section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.root[data-mode="still"] .copy {
+  width: min(100%, 620px);
+}
+
+.root[data-mode="still"] .motionOnly {
+  display: none;
+}
+
+.root[data-mode="still"] .still {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 24px 50px -18px rgb(13 36 57 / 0.45);
+}
+
+.still canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 900px) {
+  .root[data-mode="still"] .section[data-layer] {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+  }
+}

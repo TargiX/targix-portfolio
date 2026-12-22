@@ -3,7 +3,7 @@ import { ArrowDownRight, FileText, Mail } from "lucide-react";
 import { LazyHeroCubes } from "@/components/lazy-hero-cubes";
 
 const EMAIL_HREF =
-  "mailto:hello@ilyamoskovkin.com?subject=Senior%20frontend%20or%20design-engineering%20role";
+  "mailto:hello@ilyamoskovkin.com?subject=Product%20engineering%20role";
 
 export function Hero() {
   return (
@@ -56,7 +56,7 @@ function HeroCopy() {
   return (
     <div className="hero-copy-inner">
       <div className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-muted sm:text-[12px]">
-        Senior frontend engineer
+        Product engineer
       </div>
 
       <h1 className="m-0 max-w-[660px] font-sans text-[48px] font-light leading-[0.94] tracking-normal text-fg sm:text-[74px] md:text-[82px] lg:text-[88px] xl:text-[96px]">
@@ -71,7 +71,7 @@ function HeroCopy() {
       />
 
       <p className="m-0 max-w-[620px] font-sans text-[25px] font-light leading-[1.2] tracking-normal text-fg sm:text-[30px]">
-        Frontend engineering for{" "}
+        Product engineering for{" "}
         <span className="text-[var(--accent)]">complex SaaS products.</span>
       </p>
 

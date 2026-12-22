@@ -73,7 +73,7 @@ export default function Image() {
               fontFamily: "Geist Mono, ui-monospace, monospace",
             }}
           >
-            Senior frontend engineer for React, Next.js, Vue, Nuxt,
+            Product engineer for React, Next.js, Vue, Nuxt,
             AI workflows, dashboards, and visual editors.
           </div>
         </div>

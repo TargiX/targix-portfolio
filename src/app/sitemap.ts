@@ -44,6 +44,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getAllSlugs();
   const caseMtimes = await getCaseMtimesBySlug();
   const homepageLastModified = await getNewestMtime(HOMEPAGE_MTIME_FILES);
+  const labLastModified = await getNewestMtime([
+    path.join(process.cwd(), "src/app/lab/exploded/page.tsx"),
+    path.join(process.cwd(), "src/components/lab/exploded/layers.ts"),
+  ]);
 
   return [
     {
@@ -56,6 +60,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl("/llms.txt"),
       lastModified: homepageLastModified,
       changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: absoluteUrl("/lab/exploded"),
+      lastModified: labLastModified,
+      changeFrequency: "monthly",
       priority: 0.7,
     },
     ...slugs.map((slug) => ({
