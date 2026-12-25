@@ -47,7 +47,7 @@ export function ContactForm({
         <input type="hidden" name="context" value={caseTitle ? `Case study: ${caseTitle}` : context} />
       )}
       <Field
-        label="name"
+        label="Name"
         name="name"
         error={state.fieldErrors?.name}
         required
@@ -55,7 +55,7 @@ export function ContactForm({
         disabled={disabled}
       />
       <Field
-        label="email"
+        label="Email"
         name="email"
         type="email"
         error={state.fieldErrors?.email}
@@ -67,9 +67,9 @@ export function ContactForm({
       <div className="sm:col-span-2">
         <label
           htmlFor={messageId}
-          className="mb-1 block text-[10px] lowercase tracking-[0.1em] text-fg-dim"
+          className="mb-1 block text-[13px] text-fg-dim"
         >
-          message
+          Message
         </label>
         <textarea
           id={messageId}
@@ -80,15 +80,15 @@ export function ContactForm({
           disabled={disabled}
           placeholder={
             caseTitle
-              ? `what caught your attention in ${caseTitle}, and what would you like to build?`
-              : "what you're building, what you need, what you'd want me to do…"
+              ? `What caught your attention in ${caseTitle}, and what would you like to build?`
+              : "What you're building, what you need, what you'd want me to do…"
           }
-          className="w-full resize-none rounded-sm border border-line bg-bg-2/40 px-2.5 py-2 font-mono text-[12px] text-fg outline-none transition-colors placeholder:text-fg-dim focus:border-[var(--accent)]"
+          className="w-full resize-none rounded-sm border border-line bg-bg-2/40 px-2.5 py-2 font-mono text-[14px] text-fg outline-none transition-colors placeholder:text-fg-dim focus:border-[var(--accent)]"
           aria-invalid={!!state.fieldErrors?.message}
           aria-describedby={state.fieldErrors?.message ? messageErrorId : undefined}
         />
         {state.fieldErrors?.message && (
-          <div id={messageErrorId} role="alert" className="mt-1 text-[10px] text-red-400">
+          <div id={messageErrorId} role="alert" className="mt-1 text-[13px] text-red-400">
             {state.fieldErrors.message}
           </div>
         )}
@@ -117,7 +117,7 @@ export function ContactForm({
           type="submit"
           disabled={disabled || isPending}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[11px] tracking-[0.04em] transition-[background-color,border-color,color,transform]",
+            "inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[14px] transition-[background-color,border-color,color,transform]",
             disabled || isPending
               ? "border-line text-fg-dim"
               : "border-line bg-bg-2 text-fg hover:border-[var(--accent)] hover:text-[var(--accent)] active:translate-y-px",
@@ -126,7 +126,7 @@ export function ContactForm({
           {disabled ? "Email directly" : isPending ? "Sending…" : "Send message"}
         </button>
 
-        <div className="text-[10px] lowercase tracking-[0.08em] text-fg-dim">
+        <div className="text-[13px] text-fg-dim">
           or use the direct email link above
         </div>
       </div>
@@ -137,7 +137,7 @@ export function ContactForm({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="sm:col-span-2 inline-flex items-center gap-2 rounded-sm border border-[color:color-mix(in_oklab,var(--accent)_50%,var(--line))] bg-bg-2/60 px-3 py-1.5 font-mono text-[11px] text-fg"
+            className="sm:col-span-2 inline-flex items-center gap-2 rounded-sm border border-[color:color-mix(in_oklab,var(--accent)_50%,var(--line))] bg-bg-2/60 px-3 py-1.5 font-mono text-[14px] text-fg"
           >
             <Check className="size-3 text-[var(--accent)]" />
             sent. i&apos;ll get back to you soon.
@@ -146,7 +146,7 @@ export function ContactForm({
       </AnimatePresence>
 
       {state.error && (
-        <div id={formErrorId} role="alert" className="sm:col-span-2 text-[10px] text-red-400">
+        <div id={formErrorId} role="alert" className="sm:col-span-2 text-[13px] text-red-400">
           {state.error}
         </div>
       )}
@@ -173,7 +173,7 @@ function Field({
     <div>
       <label
         htmlFor={inputId}
-        className="mb-1 block text-[10px] lowercase tracking-[0.1em] text-fg-dim"
+        className="mb-1 block text-[13px] text-fg-dim"
       >
         {label}
       </label>
@@ -181,13 +181,13 @@ function Field({
         id={inputId}
         type={type}
         name={name}
-        className="w-full rounded-sm border border-line bg-bg-2/40 px-2.5 py-1.5 font-mono text-[12px] text-fg outline-none transition-colors placeholder:text-fg-dim focus:border-[var(--accent)]"
+        className="w-full rounded-sm border border-line bg-bg-2/40 px-2.5 py-1.5 font-mono text-[14px] text-fg outline-none transition-colors placeholder:text-fg-dim focus:border-[var(--accent)]"
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
         {...rest}
       />
       {error && (
-        <div id={errorId} role="alert" className="mt-1 text-[10px] text-red-400">
+        <div id={errorId} role="alert" className="mt-1 text-[13px] text-red-400">
           {error}
         </div>
       )}

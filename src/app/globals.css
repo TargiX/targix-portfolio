@@ -2,46 +2,34 @@
 @import "tw-animate-css";
 
 /* ───────────────────────────────────────────────
-   Dark-only theme. The site is pinned to dark — there is no light variant
-   and no theme switcher, so tokens live directly on :root.
+   One light theme, shared by every page: the studio on the home page.
    ─────────────────────────────────────────────── */
 :root {
-  color-scheme: dark;
-  /* sticky header height — used by scroll-padding-top so anchor targets
-     land clear of the floating nav instead of hiding behind it. */
-  --nav-h: 56px;
+  color-scheme: light;
+  --nav-h: 60px;
 
-  /* surfaces */
-  --bg: oklch(0.135 0.005 250);
-  --bg-2: oklch(0.165 0.006 250);
-  --bg-3: oklch(0.19 0.007 250);
+  /* the studio: pale daylight, ink, and one warm signal */
+  --bg: #e4eef2;
+  --bg-2: #f4f8fa;
+  --bg-3: #d3e2e9;
 
-  /* text */
-  --fg: oklch(0.96 0.005 250);
-  --fg-muted: oklch(0.72 0.005 250);
-  --fg-dim: oklch(0.65 0.005 250);
+  --fg: #0d2439;
+  --fg-muted: #314f66;
+  --fg-dim: #48657a;
 
-  /* lines */
-  --line: oklch(0.26 0.005 250);
-  --line-soft: oklch(0.22 0.005 250);
+  --line: #aac3cf;
+  --line-soft: #c4d6de;
 
-  /* zone text colors */
-  --zone-subject: var(--color-violet-200);
-  --zone-setting: var(--color-cyan-200);
-  --zone-mood: var(--color-amber-200);
-  --zone-aesthetic: var(--color-emerald-200);
+  --zone-subject: #5b3fc4;
+  --zone-setting: #0b6a8c;
+  --zone-mood: #935a00;
+  --zone-aesthetic: #14714d;
 
-  /* accent (overridable) */
-  --accent: #a3e635;
-  --accent-rgb: 163 230 53;
-  /* teal companion — blends with --accent for the blue-green flow */
-  --accent-2: #2dd4bf;
-  --accent-2-rgb: 45 212 191;
-
-  /* sticky header bg — solid (opaque) so scrolling content doesn't bleed
-     through; before this was 5% transparent and the header read as a bare
-     overlay floating over the work. */
-  --nav-bg: color-mix(in oklab, var(--bg), var(--bg-2) 30%);
+  --accent: #a93a0c;
+  --accent-rgb: 169 58 12;
+  --accent-2: #17688a;
+  --accent-2-rgb: 23 104 138;
+  --nav-bg: var(--bg);
 
   /* shadcn-compat tokens (mapped) */
   --background: var(--bg);
@@ -642,7 +630,8 @@
 @theme inline {
   /* fonts wired via next/font in layout.tsx */
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* labels use the text face; only code is monospaced (see pre, code below) */
+  --font-mono: var(--font-geist-sans), system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -694,8 +683,8 @@ body {
 }
 
 body {
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 16px;
   line-height: 1.65;
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
@@ -842,19 +831,7 @@ button:not(:disabled) {
 }
 
 .heading-gradient {
-  background-image: linear-gradient(
-    110deg,
-    var(--accent),
-    #5eead4 35%,
-    #bef264 60%,
-    var(--accent)
-  );
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: heading-gradient-shift 6s ease-in-out infinite;
+  color: var(--fg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1299,5 +1276,177 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* ── shared type and navigation ── */
+pre,
+code,
+kbd {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.display {
+  margin-top: 0;
+  font-family: var(--font-display), sans-serif;
+  font-stretch: 118%;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.site-nav {
+  position: absolute;
+  z-index: 50;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--nav-h);
+  padding: 0 clamp(20px, 4.4vw, 72px);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  transition: background-color 200ms ease, color 300ms ease;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 30px);
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.site-nav a:focus-visible {
+  outline: 2.5px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+html[data-nav="solid"] .site-nav {
+  background: var(--bg);
+}
+
+html[data-evening="true"] .site-nav {
+  color: #f3f1ff;
+}
+
+@media (max-width: 560px) {
+  .site-nav {
+    font-size: 14px;
+  }
+
+  .site-nav-email {
+    display: none;
+  }
+}
+
+/* ── case pages: the room from the home page, then the reading column ── */
+.case-room,
+.case-next {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: var(--fg);
+}
+
+.case-room-copy {
+  position: relative;
+  display: block;
+  padding: 26px clamp(20px, 4.4vw, 72px) 0;
+}
+
+.case-room {
+  padding-top: var(--nav-h);
+}
+
+.case-room-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+}
+
+.case-room-picture {
+  object-fit: cover;
+  object-position: 88% 50%;
+}
+
+.case-next .case-room-copy {
+  padding-bottom: 40px;
+}
+
+.case-next .case-room-picture {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.case-next:hover .case-room-picture {
+  transform: scale(1.025);
+}
+
+.case-next:hover .display {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+
+.case-next:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: -8px;
+}
+
+.case-next--home {
+  background: linear-gradient(#cbe3eb, #90b9c9);
+}
+
+.case-next--home .case-room-copy {
+  padding-top: 90px;
+  padding-bottom: 90px;
+}
+
+@media (min-width: 900px) {
+  .case-room,
+  .case-next:not(.case-next--home) {
+    display: flex;
+    align-items: center;
+    min-height: min(45vw, 86svh);
+    padding-top: 0;
+  }
+
+  .case-next:not(.case-next--home) {
+    min-height: min(38vw, 70svh);
+  }
+
+  .case-room-frame {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  .case-room-picture {
+    object-position: 100% 50%;
+  }
+
+  .case-room-copy {
+    width: 43%;
+    padding-top: var(--nav-h);
+  }
+
+  .case-next .case-room-copy {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-next .case-room-picture {
+    transition: none;
   }
 }

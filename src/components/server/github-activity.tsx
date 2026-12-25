@@ -92,7 +92,7 @@ export async function GitHubActivity({ username }: { username: string }) {
 
   if (!events) {
     return (
-      <div className="text-[11px] text-fg-dim">
+      <div className="text-[14px] text-fg-dim">
         could not reach github.{" "}
         <a
           href={`https://github.com/${username}`}
@@ -122,7 +122,7 @@ export async function GitHubActivity({ username }: { username: string }) {
 
   if (summarized.length === 0) {
     return (
-      <div className="text-[11px] text-fg-dim">
+      <div className="text-[14px] text-fg-dim">
         no recent public activity. either i&apos;m on holiday or pushing to private repos.
       </div>
     );
@@ -130,7 +130,7 @@ export async function GitHubActivity({ username }: { username: string }) {
 
   return (
     <div className="rounded-md border border-line-soft bg-bg-2/40 p-4">
-      <div className="mb-3 flex items-center justify-between text-[10px] lowercase tracking-[0.08em] text-fg-dim">
+      <div className="mb-3 flex items-center justify-between text-[13px] text-fg-dim">
         <span>recent activity · {username}</span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-1.5 rounded-full bg-[var(--accent)] opacity-80" />
@@ -144,7 +144,7 @@ export async function GitHubActivity({ username }: { username: string }) {
             className="grid grid-cols-[1fr_auto] items-baseline gap-3 border-b border-line-soft pb-2 last:border-b-0 last:pb-0"
           >
             <div className="min-w-0">
-              <div className="flex items-baseline gap-2 text-[11px] text-fg-muted">
+              <div className="flex items-baseline gap-2 text-[14px] text-fg-muted">
                 <span className="text-fg-dim">{summary.verb}</span>
                 <a
                   href={`https://github.com/${event.repo.name}`}
@@ -156,12 +156,12 @@ export async function GitHubActivity({ username }: { username: string }) {
                 </a>
               </div>
               {summary.detail && (
-                <div className="mt-0.5 truncate font-mono text-[11px] text-fg-muted">
+                <div className="mt-0.5 truncate font-mono text-[14px] text-fg-muted">
                   {summary.detail}
                 </div>
               )}
             </div>
-            <span className="font-mono text-[10px] text-fg-dim">{relative(event.created_at)}</span>
+            <span className="font-mono text-[13px] text-fg-dim">{relative(event.created_at)}</span>
           </li>
         ))}
       </ul>

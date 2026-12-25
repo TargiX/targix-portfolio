@@ -1,6 +1,6 @@
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE, absoluteUrl } from "@/lib/seo";
 
@@ -14,6 +14,12 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "optional",
+});
+
+const display = Archivo({
+  variable: "--font-display",
+  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -50,7 +56,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: absoluteUrl("/opengraph-image"),
+        url: absoluteUrl("/story/og.jpg"),
         width: 1200,
         height: 630,
         alt: SITE.title,
@@ -61,13 +67,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE.title,
     description: SITE.description,
-    images: [absoluteUrl("/opengraph-image")],
+    images: [absoluteUrl("/story/og.jpg")],
   },
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#15171d",
+  colorScheme: "light",
+  themeColor: "#cbe3eb",
 };
 
 export default function RootLayout({
@@ -78,17 +84,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full overflow-x-hidden">
         <>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-sm focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:font-mono focus:text-[12px] focus:font-bold focus:text-black"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-sm focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:font-mono focus:text-[12px] focus:font-bold focus:text-bg"
           >
             Skip to content
           </a>
-          <div className="body-dots" aria-hidden="true" />
           {children}
         </>
         <Script src="/traffic.js" strategy="afterInteractive" />

@@ -60,7 +60,7 @@ export function YouTubeEmbed({ id, start = 0, title = "Video", poster }: Props) 
           </button>
         )}
       </div>
-      <figcaption className="flex items-center justify-between border-t border-line-soft px-3 py-2 font-mono text-[10px] lowercase tracking-[0.06em] text-fg-dim">
+      <figcaption className="flex items-center justify-between border-t border-line-soft px-3 py-2 font-mono text-[13px] text-fg-dim">
         <span>{title}</span>
         <a
           href={`https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}`}

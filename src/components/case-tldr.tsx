@@ -35,10 +35,8 @@ export function CaseTLDR({
         className,
       )}
     >
-      <div className="mb-4 flex items-center gap-2.5 font-mono text-[11px] lowercase tracking-[0.12em] text-fg-dim">
-        <span className="size-1.5 rounded-full bg-[var(--accent)]" />
-        tl;dr
-        <span className="text-fg-muted">· {role}</span>
+      <div className="mb-4 flex items-center gap-2.5 font-mono text-[14px] text-fg-dim">
+        <span className="text-fg-muted">In short: {role}</span>
       </div>
 
       <p className="m-0 mb-4 font-sans text-[17px] font-medium leading-[1.4] tracking-[-0.01em] text-fg sm:text-[19px]">
@@ -51,7 +49,7 @@ export function CaseTLDR({
             "mb-4",
             "[&>ul]:m-0 [&>ul]:flex [&>ul]:flex-col [&>ul]:gap-2 [&>ul]:list-none [&>ul]:ml-0 [&>ul]:space-y-0",
             "[&>ul>li]:list-none [&>ul>li]:ml-0 [&>ul>li]:flex [&>ul>li]:gap-2.5",
-            "[&>ul>li]:text-[13px] [&>ul>li]:leading-[1.55] [&>ul>li]:text-fg-muted [&>ul>li]:before:mt-[0.6em] [&>ul>li]:before:size-1.5 [&>ul>li]:before:shrink-0 [&>ul>li]:before:rotate-45 [&>ul>li]:before:rounded-[1px] [&>ul>li]:before:bg-[color-mix(in_oklab,var(--accent)_70%,transparent)] [&>ul>li]:before:content-['']",
+            "[&>ul>li]:text-[15px] [&>ul>li]:leading-[1.55] [&>ul>li]:text-fg-muted [&>ul>li]:before:mt-[0.6em] [&>ul>li]:before:size-1.5 [&>ul>li]:before:shrink-0 [&>ul>li]:before:rotate-45 [&>ul>li]:before:rounded-[1px] [&>ul>li]:before:bg-[color-mix(in_oklab,var(--accent)_70%,transparent)] [&>ul>li]:before:content-['']",
           )}
         >
           {children}
@@ -63,7 +61,7 @@ export function CaseTLDR({
           {tags.map((s) => (
             <span
               key={s}
-              className="whitespace-nowrap rounded-full border border-line px-2 py-0.5 font-mono text-[10.5px] lowercase tracking-[0.04em] text-fg-muted"
+              className="whitespace-nowrap rounded-full border border-line px-2 py-0.5 font-mono text-[13px] text-fg-muted"
             >
               {s}
             </span>

@@ -1,5 +1,5 @@
 // Production smoke test: loads the built site in headless Chromium, runs the
-// hero-canvas checks from scripts/checks/, and asserts the page structure the
+// story-canvas check from scripts/checks/, and asserts the page structure the
 // checks can't see (landmarks, nav, ribbon). Run after `pnpm build` with a
 // server listening on BASE_URL (default http://127.0.0.1:3010).
 //
@@ -16,10 +16,7 @@ import { chromium } from "playwright";
 const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:3010";
 const SITE_URL = "https://ilyamoskovkin.com";
 
-const CHECKS = [
-  "scripts/checks/hero-canvas-budget.js",
-  "scripts/checks/hero-canvas-edges.js",
-];
+const CHECKS = ["scripts/checks/story-canvas.js"];
 
 const failures = [];
 const consoleErrors = [];
@@ -72,26 +69,9 @@ try {
 
   await page.goto(BASE_URL, { waitUntil: "load", timeout: 30_000 });
 
-  // The hero canvas mounts post-hydration via next/dynamic — wait for it,
-  // then for actual painted pixels (the checks sample the drawing buffer).
-  await page.waitForSelector("header canvas", { timeout: 15_000 });
-  await page.waitForFunction(
-    () => {
-      const source = document.querySelector("header canvas");
-      if (!source) return false;
-      const probe = document.createElement("canvas");
-      probe.width = source.width;
-      probe.height = source.height;
-      const ctx = probe.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(source, 0, 0);
-      const data = ctx.getImageData(0, 0, probe.width, probe.height).data;
-      for (let i = 3; i < data.length; i += 4) {
-        if (data[i] > 0) return true;
-      }
-      return false;
-    },
-    { timeout: 15_000, polling: 250 },
-  );
+  // The studio mounts after hydration. A machine without a GPU may get the still
+  // page instead; both are valid, an endless "loading" is not.
+  await page.waitForSelector('[data-mode="live"], [data-mode="still"]', { timeout: 30_000 });
 
   console.log("structure:");
   check(
@@ -114,8 +94,13 @@ try {
     ),
   );
   check(
-    "more-work ribbon shows 5 projects",
-    (await page.locator(".ribbon-track .ribbon-item").count()) === 5,
+    "more projects shows the 4 that the story leaves out",
+    (await page.locator("#more li article").count()) === 4,
+  );
+  check(
+    "the story has 5 stops and leads to the card demo",
+    (await page.locator("#work [data-stop]").count()) === 5 &&
+      (await page.locator('#phosphene a[href="/lab/exploded"]').count()) === 1,
   );
   check(
     "no horizontal overflow at 1440px",
