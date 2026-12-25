@@ -6,6 +6,9 @@ const IS_VERCEL_PRODUCTION = process.env.VERCEL_ENV === "production";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Vercel restores the previous build's cache, and Turbopack then shipped an old
+  // globals.css with new pages (25 December 2026). Builds take about a minute anyway.
+  experimental: { turbopackFileSystemCacheForBuild: false },
   images: {
     qualities: [75, 95],
   },
