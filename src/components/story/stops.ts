@@ -39,7 +39,7 @@ export const STOPS: Stop[] = [
   {
     id: "signalops",
     title: "SignalOps",
-    when: "My own product",
+    when: "2026, my own product",
     text: "Phosphene depends on several AI providers, and each one fails in its own way. SignalOps shows which provider is slow, which jobs it hit and what rerouting them would change. Phosphene was the first product to send it real events.",
     caption: "Screen shows sample data.",
     links: [
@@ -51,7 +51,7 @@ export const STOPS: Stop[] = [
   {
     id: "roomboard",
     title: "Roomboard",
-    when: "My own product",
+    when: "2026, my own product",
     text: "Design feedback tends to scatter across screenshots, chats and file links. Roomboard keeps the pictures, the comments and the decision in one private room. People join from a link with just a name.",
     links: [
       { label: "Read the case study", href: "/work/roomboard" },

@@ -59,7 +59,7 @@ export const FEATURED: Project[] = [
   },
   {
     index: "③",
-    year: "2025 – 2026",
+    year: "2026",
     role: "Independent product · Design + Engineering",
     title: "Roomboard",
     blurb:
@@ -79,7 +79,7 @@ export const FEATURED: Project[] = [
 export const MORE: Project[] = [
   {
     index: "④",
-    year: "2025",
+    year: "2026",
     role: "Independent system · React",
     title: "SignalOps",
     blurb:
