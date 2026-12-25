@@ -110,10 +110,10 @@ const getCalendar = cache(async (username: string): Promise<Calendar | null> => 
 
 const LEVEL_FILL = [
   "var(--line-soft)",
-  "color-mix(in oklab, var(--accent) 28%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent) 52%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent) 76%, var(--bg-2))",
-  "var(--accent)",
+  "color-mix(in oklab, var(--accent-2) 28%, var(--bg-2))",
+  "color-mix(in oklab, var(--accent-2) 52%, var(--bg-2))",
+  "color-mix(in oklab, var(--accent-2) 76%, var(--bg-2))",
+  "var(--accent-2)",
 ] as const;
 
 const CELL = 11;
@@ -126,7 +126,7 @@ export async function GitHubContributions({ username }: { username: string }) {
 
   if (!cal || cal.weeks.length === 0) {
     return (
-      <div className="text-[11px] text-fg-dim">
+      <div className="text-[14px] text-fg-dim">
         contribution graph unavailable right now ·{" "}
         <a
           href={`https://github.com/${username}`}
@@ -159,7 +159,7 @@ export async function GitHubContributions({ username }: { username: string }) {
 
   return (
     <figure className="rounded-md border border-line-soft bg-bg-2/40 p-4">
-      <figcaption className="mb-3 flex items-center justify-between text-[10px] lowercase tracking-[0.08em] text-fg-dim">
+      <figcaption className="mb-3 flex items-center justify-between text-[13px] text-fg-dim">
         <span>
           <span className="text-fg-muted">{cal.total.toLocaleString()}</span> contributions · last
           year
@@ -179,7 +179,7 @@ export async function GitHubContributions({ username }: { username: string }) {
       />
 
       {/* legend */}
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-[9px] lowercase tracking-[0.06em] text-fg-dim">
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[12px] text-fg-dim">
         <span>less</span>
         {LEVEL_FILL.map((fill, i) => (
           <span

@@ -3,7 +3,7 @@ import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.j
 
 import { drawFrontBase, drawFrontImage, drawFrontParts, drawSheet, HITS, makeCanvas, PARTS, type FrontHit, type Rect } from "./draw-card";
 import { CARD, IMAGE, LAYERS } from "./layers";
-import { MAX_SHEETS, SHEET_FRAG, SHEET_VERT, WALL_FRAG, WALL_VERT } from "./shaders";
+import { DAYLIGHT, MAX_SHEETS, SHEET_FRAG, SHEET_VERT, WALL_FRAG, WALL_VERT } from "./shaders";
 
 const PX = 100; // card pixels per world unit
 const FOV = 26;
@@ -46,12 +46,12 @@ const smooth = (v: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function rgb(hex: string) {
+export function rgb(hex: string) {
   const n = Number.parseInt(hex.slice(1), 16);
   return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-function slab(half: THREE.Vector2, radius: number, depth: number) {
+export function slab(half: THREE.Vector2, radius: number, depth: number) {
   const bevel = Math.min(0.035, depth * 0.35);
   const w = half.x - bevel;
   const h = half.y - bevel;
@@ -151,7 +151,13 @@ export class ExplodedScene {
       new THREE.ShaderMaterial({
         vertexShader: WALL_VERT,
         fragmentShader: WALL_FRAG,
-        uniforms: { ...this.shared, uWallZ: { value: 0 } },
+        uniforms: {
+          ...this.shared,
+          uWallZ: { value: 0 },
+          uLow: { value: new THREE.Vector3(...DAYLIGHT.low) },
+          uHigh: { value: new THREE.Vector3(...DAYLIGHT.high) },
+          uGlow: { value: new THREE.Vector3(...DAYLIGHT.glow) },
+        },
         depthWrite: false,
       }),
     );
@@ -245,6 +251,8 @@ export class ExplodedScene {
         uAlpha: { value: 1 },
         uFoil: { value: o.foil },
         uLamp: { value: 0 },
+        uInk: { value: 1 },
+        uEdge: { value: 0 },
         uFoilRect: { value: new THREE.Vector4(foilCentre.x - centre.x, foilCentre.y - centre.y, IMAGE.w / 2 / PX, IMAGE.h / 2 / PX) },
         uPrintRect: { value: new THREE.Vector4(o.rect.x / CARD.w, 1 - (o.rect.y + o.rect.h) / CARD.h, o.rect.w / CARD.w, o.rect.h / CARD.h) },
         uHalf: { value: half },

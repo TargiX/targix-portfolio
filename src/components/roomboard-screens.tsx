@@ -55,13 +55,13 @@ export function RoomboardScreen({ screen }: { screen: ScreenKey }) {
           />
           <span
             aria-hidden="true"
-            className="absolute right-2 top-2 flex size-6 items-center justify-center rounded bg-black/45 text-[12px] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover/shot:opacity-100"
+            className="absolute right-2 top-2 flex size-6 items-center justify-center rounded bg-black/45 text-[14px] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover/shot:opacity-100"
           >
             ⤢
           </span>
         </div>
       </button>
-      <figcaption className="mt-2 border-l border-line-soft pl-3 font-mono text-[11px] leading-relaxed text-fg-dim">
+      <figcaption className="mt-2 border-l border-line-soft pl-3 font-mono text-[14px] leading-relaxed text-fg-dim">
         {item.caption}
       </figcaption>
     </figure>

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
 import Link from "next/link";
 
+import { SiteNav } from "@/components/site-nav";
 import { ExplodedCard } from "@/components/lab/exploded/exploded-card";
 import styles from "@/components/lab/exploded/exploded.module.css";
 import { LAYERS } from "@/components/lab/exploded/layers";
 import { absoluteUrl } from "@/lib/seo";
-
-const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-exploded" });
 
 const TITLE = "The Phosphene result card, taken apart";
 const DESCRIPTION =
@@ -29,10 +27,9 @@ export const metadata: Metadata = {
 
 export default function ExplodedPage() {
   return (
-    <main id="main" className={display.variable}>
-      <nav className={styles.bar}>
-        <Link href="/lab">Back to the lab</Link>
-      </nav>
+    <>
+    <SiteNav />
+    <main id="main">
       <ExplodedCard>
         <section className={styles.section}>
           <div className={styles.copy}>
@@ -70,5 +67,6 @@ export default function ExplodedPage() {
         </section>
       </ExplodedCard>
     </main>
+    </>
   );
 }

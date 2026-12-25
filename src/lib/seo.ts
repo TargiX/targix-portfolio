@@ -36,7 +36,7 @@ export function absoluteUrl(path = "/") {
 }
 
 export function getProjectImageUrl(cover?: string) {
-  if (!cover) return absoluteUrl("/opengraph-image");
+  if (!cover) return absoluteUrl("/story/og.jpg");
   if (cover.startsWith("http://") || cover.startsWith("https://")) return cover;
   return absoluteUrl(cover);
 }

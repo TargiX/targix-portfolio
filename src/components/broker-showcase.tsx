@@ -61,19 +61,19 @@ export function BrokerShots() {
               sizes="(min-width: 760px) 370px, 100vw"
               className="object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/shot:scale-[1.03]"
             />
-            <span className="absolute bottom-2 left-2 rounded bg-black/45 px-1.5 py-0.5 font-mono text-[9px] lowercase tracking-[0.06em] text-white/80 backdrop-blur">
+            <span className="absolute bottom-2 left-2 rounded bg-black/45 px-1.5 py-0.5 font-mono text-[12px] text-white/80 backdrop-blur">
               {s.label}
             </span>
             <span
               aria-hidden="true"
-              className="absolute right-2 top-2 flex size-6 items-center justify-center rounded bg-black/45 text-[12px] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover/shot:opacity-100"
+              className="absolute right-2 top-2 flex size-6 items-center justify-center rounded bg-black/45 text-[14px] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover/shot:opacity-100"
             >
               ⤢
             </span>
           </button>
         ))}
       </div>
-      <figcaption className="mt-2 border-l border-line-soft pl-3 font-mono text-[11px] leading-relaxed text-fg-dim">
+      <figcaption className="mt-2 border-l border-line-soft pl-3 font-mono text-[14px] leading-relaxed text-fg-dim">
         The interface, screen by screen: sign-in, quoting tables, account modals, the inspector,
         and document upload. The design system was a studio collaboration; building it into the
         live, stateful React app was my team&apos;s frontend.

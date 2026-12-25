@@ -284,7 +284,7 @@ export function AssumptionLedger() {
                 <button
                   type="button"
                   onClick={copyLedger}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 text-[12px] font-semibold text-black transition hover:brightness-110 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 text-[12px] font-semibold text-bg transition hover:brightness-110 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
                   {copyStatus === "copied" ? (
                     <Check className="size-4" aria-hidden="true" />

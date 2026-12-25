@@ -25,10 +25,10 @@ const LABEL_W = 64;
 const TIMELINE_W = TOTAL * PX_PER_SEC;
 
 const TONE: Record<Clip["tone"], { bg: string; bar: string; text: string }> = {
-  accent: { bg: "color-mix(in oklab, var(--accent) 22%, var(--bg-2))", bar: "var(--accent)", text: "var(--accent)" },
-  blue: { bg: "color-mix(in oklab, oklch(0.7 0.15 230) 22%, var(--bg-2))", bar: "oklch(0.7 0.15 230)", text: "oklch(0.78 0.13 230)" },
-  amber: { bg: "color-mix(in oklab, oklch(0.78 0.15 70) 22%, var(--bg-2))", bar: "oklch(0.78 0.15 70)", text: "oklch(0.82 0.13 70)" },
-  violet: { bg: "color-mix(in oklab, oklch(0.68 0.16 300) 22%, var(--bg-2))", bar: "oklch(0.68 0.16 300)", text: "oklch(0.76 0.14 300)" },
+  accent: { bg: "color-mix(in oklab, var(--accent) 22%, var(--bg-2))", bar: "var(--accent)", text: "var(--fg)" },
+  blue: { bg: "color-mix(in oklab, oklch(0.7 0.15 230) 22%, var(--bg-2))", bar: "oklch(0.7 0.15 230)", text: "var(--fg)" },
+  amber: { bg: "color-mix(in oklab, oklch(0.78 0.15 70) 22%, var(--bg-2))", bar: "oklch(0.78 0.15 70)", text: "var(--fg)" },
+  violet: { bg: "color-mix(in oklab, oklch(0.68 0.16 300) 22%, var(--bg-2))", bar: "oklch(0.68 0.16 300)", text: "var(--fg)" },
 };
 
 const INITIAL: Clip[] = [

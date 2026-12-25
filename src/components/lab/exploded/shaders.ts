@@ -69,6 +69,8 @@ uniform float uAlpha;
 uniform float uTime;
 uniform float uFoil;
 uniform float uLamp;
+uniform float uInk; // how solid the print is
+uniform float uEdge; // light carried out through the edges, for the evening
 uniform vec4 uFoilRect;
 uniform vec4 uPrintRect; // this piece on the card print, uv min + size
 uniform vec2 uHalf;
@@ -102,6 +104,8 @@ void main() {
   // acrylic carries light to its edges
   col += uTint * uTint * side * 0.42 * (0.35 + 0.65 * lit) * (1.0 - uBody * 0.75);
 
+  col += (uTint * 0.85 + 0.15) * side * uEdge;
+
   // the sheet being read is lit from behind, like film on a light table
   float lampFall = 1.0 - 0.22 * length((vRaw.xy + vec2(0.6, -0.4)) / (uHalf * 1.5));
   col = mix(col, mix(uTint, vec3(1.0), 0.3) * lampFall * 1.06, uLamp * front * 0.8);
@@ -119,7 +123,7 @@ void main() {
   }
 
   vec2 uv = uPrintRect.xy + ((vRaw.xy + uHalf) / (2.0 * uHalf)) * uPrintRect.zw;
-  vec4 ink = texture2D(uPrint, uv) * front;
+  vec4 ink = texture2D(uPrint, uv) * front * uInk;
   col = col * (1.0 - ink.a) + ink.rgb * mix(vec3(0.5) + 0.5 * lit, vec3(1.0), 0.15) * (0.9 + 0.1 * pool);
 
   // the softbox mirrored in the polished face
@@ -137,6 +141,12 @@ void main() {
 }
 `.replace("uOffsetXY()", "uOffset.xy").replace("uniform vec2 uHalf;", "uniform vec2 uHalf;\nuniform vec3 uOffset;");
 
+export const DAYLIGHT = {
+  low: [0.565, 0.725, 0.79],
+  high: [0.795, 0.89, 0.922],
+  glow: [1, 0.915, 0.82],
+} as const;
+
 export const WALL_VERT = /* glsl */ `
 uniform float uWallZ;
 varying vec3 vP;
@@ -151,16 +161,17 @@ precision highp float;
 varying vec3 vP;
 uniform vec2 uRes;
 uniform float uTime;
+uniform vec3 uLow;
+uniform vec3 uHigh;
+uniform vec3 uGlow;
 ${LIGHT}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec2 suv = gl_FragCoord.xy / uRes;
-  vec3 low = vec3(0.565, 0.725, 0.790);
-  vec3 high = vec3(0.795, 0.890, 0.922);
-  vec3 col = mix(low, high, smoothstep(-0.1, 1.05, suv.y));
+  vec3 col = mix(uLow, uHigh, smoothstep(-0.1, 1.05, suv.y));
   vec2 away = vP.xy - uLight.xy * 1.15;
   float glow = exp(-dot(away, away) / 90.0);
-  col = mix(col, vec3(1.0, 0.915, 0.82), glow * 0.5);
+  col = mix(col, uGlow, glow * 0.5);
   vec3 lit = lightThrough(vP);
   // a closed stack would multiply down to black; daylight fills the room
   col *= mix(vec3(1.0), max(lit, vec3(0.2, 0.25, 0.3)), 0.52);

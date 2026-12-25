@@ -52,7 +52,7 @@ function VideoTile({ id, title }: { id: string; title: string }) {
           </button>
         )}
       </div>
-      <figcaption className="flex items-center justify-between border-t border-line-soft px-3 py-2 font-mono text-[10px] lowercase tracking-[0.06em] text-fg-dim">
+      <figcaption className="flex items-center justify-between border-t border-line-soft px-3 py-2 font-mono text-[13px] text-fg-dim">
         <span className="truncate">{title}</span>
         <a
           href={`https://www.youtube.com/watch?v=${id}`}
@@ -75,7 +75,7 @@ export function BrokerVideos() {
           <VideoTile key={v.id} {...v} />
         ))}
       </div>
-      <p className="mt-3 border-l border-line-soft pl-3 font-mono text-[11px] leading-relaxed text-fg-dim">
+      <p className="mt-3 border-l border-line-soft pl-3 font-mono text-[14px] leading-relaxed text-fg-dim">
         A focused sample of the live workflow: customer setup, quoting, proposals, and contract
         generation. The frontend in these flows is what my team and I built and maintained.{" "}
         <a

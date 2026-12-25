@@ -6,14 +6,14 @@ type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 
 const LEVEL_FILL = [
   "var(--line-soft)",
-  "color-mix(in oklab, var(--accent) 28%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent) 52%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent) 76%, var(--bg-2))",
-  "var(--accent)",
+  "color-mix(in oklab, var(--accent-2) 28%, var(--bg-2))",
+  "color-mix(in oklab, var(--accent-2) 52%, var(--bg-2))",
+  "color-mix(in oklab, var(--accent-2) 76%, var(--bg-2))",
+  "var(--accent-2)",
 ] as const;
 
 // the panel revealed mid-flip — a brighter accent shade, like a flip-board tile
-const BACK_FILL = "color-mix(in oklab, var(--accent) 55%, var(--bg-2))";
+const BACK_FILL = "color-mix(in oklab, var(--accent-2) 55%, var(--bg-2))";
 
 const GAP = 3;
 const FLIP_HOLD = 650; // ms a flipped cell stays before turning back (the trail)

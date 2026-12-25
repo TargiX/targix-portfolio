@@ -56,19 +56,19 @@ export function CompactProjectCard({ project }: { project: Project }) {
           </div>
         )}
 
-        <span className="absolute left-2.5 top-2.5 z-10 rounded-full border border-white/10 bg-black/30 px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white/70 backdrop-blur">
+        <span className="absolute left-2.5 top-2.5 z-10 rounded-full border border-white/10 bg-black/30 px-2 py-0.5 font-mono text-[13px] text-white/70 backdrop-blur">
           {year}
         </span>
       </div>
 
       {/* Text */}
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="card-title m-0 font-sans text-[15px] font-medium tracking-[-0.01em]">
+        <h3 className="card-title m-0 font-sans text-[16px] font-medium tracking-[-0.01em]">
           {title}
         </h3>
 
         {blurb && (
-          <p className="mt-1.5 line-clamp-2 text-[12px] leading-[1.5] text-fg-muted">{blurb}</p>
+          <p className="mt-1.5 line-clamp-2 text-[14px] leading-[1.5] text-fg-muted">{blurb}</p>
         )}
 
         {tags?.length > 0 && (
@@ -76,7 +76,7 @@ export function CompactProjectCard({ project }: { project: Project }) {
             {tags.slice(0, 3).map((t) => (
               <li
                 key={t}
-                className="whitespace-nowrap rounded-full border border-line px-1.5 py-0.5 text-[10px] text-fg-muted"
+                className="whitespace-nowrap rounded-full border border-line px-1.5 py-0.5 text-[13px] text-fg-muted"
               >
                 {t}
               </li>
@@ -88,9 +88,9 @@ export function CompactProjectCard({ project }: { project: Project }) {
         <div className="mt-auto flex items-center gap-2 pt-3">
           <span
             aria-hidden
-            className="font-mono text-[10px] lowercase tracking-[0.06em] text-fg-dim transition-colors group-hover/card:text-[color:var(--accent)]"
+            className="font-mono text-[13px] text-fg-dim transition-colors group-hover/card:text-[color:var(--accent)]"
           >
-            {caseSlug ? `${title} case study →` : isExternal ? "open ↗" : "view project"}
+            {caseSlug ? "Read the case study" : isExternal ? "Open" : "View project"}
           </span>
 
           {secondaryLinks.length > 0 && (
