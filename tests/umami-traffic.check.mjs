@@ -34,3 +34,10 @@ test('a later privacy opt-out or authentication URL stops sends',()=>{
  const {send,context}=browser();context.location.search='?token=private';assert.equal(send('event',{url:'/'}),null);
  context.location.search='';context.navigator.globalPrivacyControl=true;assert.equal(send('event',{url:'/'}),null);
 });
+test('every page of the site is counted under its own address',()=>{
+ const pages=fs.readdirSync('src/app',{recursive:true}).map(String).filter(f=>/(^|\/)page\.tsx$/.test(f)&&!f.includes('[')).map(f=>'/'+f.replace(/\/?page\.tsx$/,''));
+ const cases=fs.readdirSync('content/work').filter(f=>f.endsWith('.mdx')).map(f=>'/work/'+fs.readFileSync('content/work/'+f,'utf8').match(/^slug: *["']?([\w-]+)/m)[1]);
+ assert.deepEqual([...config.paths].sort(),[...pages,...cases].sort());
+ const {send}=browser();
+ for(const url of config.paths) assert.equal(send('event',{url:url+'?utm_source=x#notes'}).url,url);
+});

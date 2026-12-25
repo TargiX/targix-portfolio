@@ -1,7 +1,7 @@
 /* Website traffic only. No identities, form values, recordings or custom events. */
 (() => {
   "use strict";
-  const site = {"id": "d5c467d0-0a57-434c-b6aa-87e90ce8c52f", "name": "Portfolio", "hosts": ["ilyamoskovkin.com", "www.ilyamoskovkin.com"], "paths": ["/", "/about", "/work", "/lab", "/contact"]};
+  const site = {"id": "d5c467d0-0a57-434c-b6aa-87e90ce8c52f", "name": "Portfolio", "hosts": ["ilyamoskovkin.com", "www.ilyamoskovkin.com"], "paths": ["/", "/work/broker-online-exchange", "/work/phosphene", "/work/signalops", "/work/roomboard", "/work/anchor", "/work/talentsignal", "/work/injective", "/work/flux-sanity-site", "/lab", "/lab/exploded", "/lab/scope", "/lab/review-relay", "/lab/product-launch", "/proof", "/brief"]};
   if (!site.hosts.includes(location.hostname) || navigator.doNotTrack === "1" ||
       navigator.doNotTrack === "yes" || navigator.globalPrivacyControl === true ||
       document.getElementById("site-traffic")) return;

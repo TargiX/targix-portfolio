@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "node scripts/start-next.mjs start",
     "typecheck": "tsc --noEmit --pretty false",
-    "check": "pnpm typecheck && pnpm build",
+    "check": "pnpm typecheck && node --test tests/umami-traffic.check.mjs && pnpm build",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
