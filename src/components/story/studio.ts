@@ -30,10 +30,13 @@ type Spec = {
   at: [number, number, number];
   /** sideways place while everything is stacked */
   row?: number;
+  /** height while everything is stacked, so a short sheet still shows over the others */
+  rise?: number;
 };
 
 const glass = { radius: 0.3, depth: 0.2, density: 0.85, body: 0.16, frost: 1.6 };
-const phone = { stop: "ios", w: 2.98, h: 5.98, ...glass, radius: 0.5 } as const;
+/** Three phones above, two below; in the stack all five stand in one row at the back. */
+const phone = { stop: "ios", w: 2.15, h: 4.2, ...glass, radius: 0.4, rise: 0.9 } as const;
 const layer = (id: LayerId) => {
   const found = LAYERS.find((item) => item.id === id);
   if (!found) throw new Error(`No card layer ${id}`);
@@ -53,9 +56,11 @@ const SPECS: Spec[] = [
   card("chips", [1.5, 1.3, -4.4], 0.1),
   { stop: "signalops", w: 9.7, h: 6.2, ...glass, tint: "#35c08c", picture: "/story/signalops.webp", at: [0, 0, 0] },
   { stop: "roomboard", w: 9.7, h: 6.2, ...glass, tint: "#7d68f2", picture: "/story/roomboard.webp", at: [0, 0, 0] },
-  { ...phone, tint: "#6b5be0", picture: "/story/sleepy-agi.webp", at: [-3.35, 0, 0.7], row: -3.3 },
-  { ...phone, tint: "#ff8f6a", picture: "/story/phosphene-ios.webp", at: [0, 0, 0], row: 0 },
-  { ...phone, tint: "#f2a72e", picture: "/story/frume.webp", at: [3.35, 0, -0.7], row: 3.3 },
+  { ...phone, tint: "#ff8f6a", picture: "/story/phosphene-ios.webp", at: [-2.55, 2.2, 0.4], row: -4 },
+  { ...phone, tint: "#f2a72e", picture: "/story/frume-game.webp", at: [0, 2.2, 0], row: -2 },
+  { ...phone, tint: "#2fc3a4", picture: "/story/hatchling.webp", at: [2.55, 2.2, -0.4], row: 0 },
+  { ...phone, tint: "#e8506a", picture: "/story/inkprint.webp", at: [-1.28, -2.2, 0.2], row: 2 },
+  { ...phone, tint: "#6b5be0", picture: "/story/sleepy-agi.webp", at: [1.28, -2.2, -0.2], row: 4 },
 ];
 
 type Sheet = {
@@ -340,7 +345,7 @@ export class Studio {
     const wait = clamp01(ahead);
     const [x, y, z] = sheet.spec.at;
 
-    // the three phones share one place in the stack
+    // the phones share one place in the stack
     const depth = Math.min(i, 7) + Math.max(0, i - 7) * 0.22;
     const gap = 1.36 + this.pull * 0.9 + Math.sin(this.time * 0.5) * 0.025;
     const sx = sheet.spec.row ?? 0;
@@ -351,7 +356,7 @@ export class Studio {
     const fz = z * (1 + this.pull * 0.7) + gone * 4 - wait * 3.2;
     const fy = y;
 
-    return sheet.target.set(mix(fx, sx, stack), mix(fy, 0, stack) + sheet.lift * 0.5 * stack, mix(fz, sz, stack));
+    return sheet.target.set(mix(fx, sx, stack), mix(fy, sheet.spec.rise ?? 0, stack) + sheet.lift * 0.5 * stack, mix(fz, sz, stack));
   }
 
   resize() {
@@ -447,10 +452,12 @@ export class Studio {
     const far = wide ? Math.min((viewW * 0.345) / 9.8, 0.8) : (viewW * 0.6) / 9.8;
     // the opened card needs room for what is behind it
     const opened = smooth(1 - Math.abs(this.stage - 2)) * (wide ? 0.07 : 0.17);
-    this.rig.scale.setScalar(mix(near, far, stack) * (1 - opened));
+    // two rows of phones are taller than one screen
+    const phones = wide ? 0 : smooth(1 - Math.abs(this.stage - LAST_STOP));
+    this.rig.scale.setScalar(mix(near, far, stack) * (1 - opened - phones * 0.1));
     this.rig.position.set(
       wide ? mix(viewW * 0.17, viewW * 0.215, stack) : 0,
-      wide ? mix(-0.1, -0.35, stack) : VIEW_H * mix(0.2, 0.17, stack),
+      wide ? mix(-0.1, -0.35, stack) : VIEW_H * (mix(0.2, 0.17, stack) + phones * 0.02),
       0,
     );
     const sway = Math.sin(this.time * 0.35) * 0.014;

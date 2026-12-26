@@ -349,6 +349,12 @@
   gap: 16px;
 }
 
+/* five phones: three in a row where the screen is narrow */
+.root[data-mode="still"] .still:has(img:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .still img {
   display: block;
   min-width: 0;
@@ -360,6 +366,10 @@
 }
 
 @media (min-width: 900px) {
+  .root[data-mode="still"] .still:has(img:nth-child(5)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   .root[data-mode="still"] .section:not(.hero) {
     grid-template-columns: 380px minmax(0, 1fr);
     align-items: center;
