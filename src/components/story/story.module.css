@@ -2,7 +2,7 @@
 .root {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(#cbe3eb, #90b9c9) fixed;
+  background: linear-gradient(#f7f6fa, #dbe5f6) fixed;
   font-family: var(--font-geist-sans), sans-serif;
   color: var(--fg);
 }
@@ -151,13 +151,30 @@
   min-height: 52px;
   padding: 0 24px;
   border-radius: 12px;
-  background: var(--fg);
-  color: #fff;
-  transition: transform 160ms ease;
+  /* a slab of the same acrylic: lit face, bright top edge, coloured shadow */
+  background: linear-gradient(170deg, #ffae87, #ff7f55);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.7),
+    inset 0 0 0 1.5px rgb(255 226 206 / 0.45),
+    inset 0 -3px 0 #ee5f36,
+    0 14px 26px -8px rgb(240 92 48 / 0.55);
+  color: var(--fg);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.8),
+    inset 0 0 0 1.5px rgb(255 226 206 / 0.6),
+    inset 0 -3px 0 #ee5f36,
+    0 20px 32px -8px rgb(240 92 48 / 0.6);
 }
 
 .button:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .root a:focus-visible {
@@ -217,11 +234,6 @@
 .eveningCopy {
   width: min(40vw, 640px);
   padding-bottom: 11svh;
-}
-
-.evening .button {
-  background: #ffd9b8;
-  color: #10183a;
 }
 
 .evening .button:focus-visible {
@@ -356,5 +368,5 @@
 }
 
 .root[data-mode="still"] > nav {
-  background: #cbe3eb;
+  background: #f7f6fa;
 }

@@ -157,6 +157,10 @@ export class ExplodedScene {
           uLow: { value: new THREE.Vector3(...DAYLIGHT.low) },
           uHigh: { value: new THREE.Vector3(...DAYLIGHT.high) },
           uGlow: { value: new THREE.Vector3(...DAYLIGHT.glow) },
+          uFan: { value: 0 },
+          uFanMid: { value: 8 },
+          uNight: { value: 0 },
+          uClear: { value: 0 },
         },
         depthWrite: false,
       }),
@@ -535,6 +539,8 @@ export class ExplodedScene {
     const wallZ = this.sheets[LAYERS.length - 1].pos.z - mix(1.5, 3.2, open);
     this.wall.position.z = wallZ;
     this.wall.material.uniforms.uWallZ.value = wallZ;
+    this.wall.material.uniforms.uFan.value = overview;
+    this.wall.material.uniforms.uClear.value = wide ? 0 : 0.34; // words stand under the glass there
 
     const { index } = this.phase();
     const rects = this.shared.uRect.value as THREE.Vector4[];

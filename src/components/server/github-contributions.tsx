@@ -2,17 +2,10 @@ import "server-only";
 
 import { cache } from "react";
 import { ContribGrid } from "@/components/contrib-grid";
+import { LEVEL_FILL, gradeDays, type Day } from "@/lib/contrib-levels";
 
-type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 type Calendar = { total: number; weeks: Day[][] };
-
-const LEVEL_ENUM: Record<string, 0 | 1 | 2 | 3 | 4> = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-};
+type Count = Omit<Day, "level">;
 
 // ── Source 1: official GitHub GraphQL (used when GITHUB_TOKEN is set) ──
 async function fetchViaGraphQL(username: string): Promise<Calendar | null> {
@@ -26,7 +19,7 @@ async function fetchViaGraphQL(username: string): Promise<Calendar | null> {
           contributionCalendar {
             totalContributions
             weeks {
-              contributionDays { date contributionCount contributionLevel }
+              contributionDays { date contributionCount }
             }
           }
         }
@@ -48,14 +41,10 @@ async function fetchViaGraphQL(username: string): Promise<Calendar | null> {
   const cal = json?.data?.user?.contributionsCollection?.contributionCalendar;
   if (!cal) return null;
 
-  const weeks: Day[][] = cal.weeks.map((w: { contributionDays: Array<{ date: string; contributionCount: number; contributionLevel: string }> }) =>
-    w.contributionDays.map((d) => ({
-      date: d.date,
-      count: d.contributionCount,
-      level: LEVEL_ENUM[d.contributionLevel] ?? 0,
-    })),
+  const weeks: Count[][] = cal.weeks.map((w: { contributionDays: Array<{ date: string; contributionCount: number }> }) =>
+    w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount })),
   );
-  return { total: cal.totalContributions, weeks };
+  return { total: cal.totalContributions, weeks: gradeDays(weeks) };
 }
 
 // ── Source 2: public API (zero-config fallback) ──
@@ -67,31 +56,27 @@ async function fetchViaPublicApi(username: string): Promise<Calendar | null> {
   if (!res.ok) return null;
   const json = (await res.json()) as {
     total: Record<string, number>;
-    contributions: Array<{ date: string; count: number; level: number }>;
+    contributions: Count[];
   };
 
   const days = json.contributions ?? [];
   if (days.length === 0) return null;
 
   // Group the flat day array into week-columns (Sun → Sat).
-  const weeks: Day[][] = [];
-  let current: Day[] = [];
+  const weeks: Count[][] = [];
+  let current: Count[] = [];
   for (const d of days) {
     const dow = new Date(d.date + "T00:00:00Z").getUTCDay(); // 0 = Sun
     if (dow === 0 && current.length) {
       weeks.push(current);
       current = [];
     }
-    current.push({
-      date: d.date,
-      count: d.count,
-      level: Math.max(0, Math.min(4, d.level)) as 0 | 1 | 2 | 3 | 4,
-    });
+    current.push({ date: d.date, count: d.count });
   }
   if (current.length) weeks.push(current);
 
   const total = Object.values(json.total ?? {}).reduce((a, b) => a + b, 0);
-  return { total, weeks };
+  return { total, weeks: gradeDays(weeks) };
 }
 
 const getCalendar = cache(async (username: string): Promise<Calendar | null> => {
@@ -107,14 +92,6 @@ const getCalendar = cache(async (username: string): Promise<Calendar | null> => 
     return null;
   }
 });
-
-const LEVEL_FILL = [
-  "var(--line-soft)",
-  "color-mix(in oklab, var(--accent-2) 28%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent-2) 52%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent-2) 76%, var(--bg-2))",
-  "var(--accent-2)",
-] as const;
 
 const CELL = 11;
 const GAP = 3;
@@ -184,7 +161,8 @@ export async function GitHubContributions({ username }: { username: string }) {
         {LEVEL_FILL.map((fill, i) => (
           <span
             key={i}
-            className="inline-block size-2.5 rounded-[2px]"
+            className="contrib-key inline-block size-2.5 rounded-[2px]"
+            data-empty={i === 0 || undefined}
             style={{ background: fill }}
           />
         ))}

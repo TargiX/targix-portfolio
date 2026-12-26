@@ -11,7 +11,7 @@ const TITLE = "The Phosphene result card, taken apart";
 const DESCRIPTION =
   "One card from Phosphene, separated into the states and earlier versions behind it. Designed and built by Ilya Moskovkin.";
 const PREVIEW = {
-  url: absoluteUrl("/lab/exploded/og.jpg"),
+  url: absoluteUrl("/lab/exploded/preview.jpg"),
   width: 1200,
   height: 630,
   alt: "Six coloured acrylic sheets behind a product card, spread out in a lit studio",

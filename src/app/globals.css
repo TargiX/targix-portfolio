@@ -8,17 +8,17 @@
   color-scheme: light;
   --nav-h: 60px;
 
-  /* the studio: pale daylight, ink, and one warm signal */
-  --bg: #e4eef2;
-  --bg-2: #f4f8fa;
-  --bg-3: #d3e2e9;
+  /* the studio: white wall in daylight, ink, and one warm signal */
+  --bg: #eff2f9;
+  --bg-2: #fbfcfe;
+  --bg-3: #dde5f3;
 
   --fg: #0d2439;
   --fg-muted: #314f66;
   --fg-dim: #48657a;
 
-  --line: #aac3cf;
-  --line-soft: #c4d6de;
+  --line: #b3c1d8;
+  --line-soft: #cfd9e9;
 
   --zone-subject: #5b3fc4;
   --zone-setting: #0b6a8c;
@@ -774,7 +774,12 @@ button:not(:disabled) {
   transform: rotateX(180deg);
 }
 
-/* styled tooltip — acid green on near-black, brand glow */
+.contrib-face[data-empty],
+.contrib-key[data-empty] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* same label as over the glass on the home page */
 .contrib-tip {
   position: absolute;
   left: 0;
@@ -782,31 +787,15 @@ button:not(:disabled) {
   transform: translate(-50%, calc(-100% - 7px));
   pointer-events: none;
   white-space: nowrap;
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: #080a06;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 18px color-mix(in oklab, var(--accent) 22%, transparent);
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--fg);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
   opacity: 0;
   transition: opacity 0.14s ease;
   z-index: 50;
-}
-
-.contrib-tip::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 6px;
-  height: 6px;
-  background: #080a06;
-  border-right: 1px solid var(--accent);
-  border-bottom: 1px solid var(--accent);
-  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 /* utility for accent-tinted spans */
@@ -1403,7 +1392,7 @@ html[data-evening="true"] .site-nav {
 }
 
 .case-next--home {
-  background: linear-gradient(#cbe3eb, #90b9c9);
+  background: linear-gradient(#f7f6fa, #dbe5f6);
 }
 
 .case-next--home .case-room-copy {
