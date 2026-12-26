@@ -29,7 +29,7 @@ export default function LabPage() {
 
       <Link
         href="/lab/exploded"
-        className="group relative mb-10 block overflow-hidden rounded-xl bg-[#a9c9d6] font-sans text-[#0d2439]! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:aspect-[16/7]"
+        className="group relative mb-10 block overflow-hidden rounded-xl bg-[#ebeff8] font-sans text-[#0d2439]! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:aspect-[16/7]"
       >
         <div className="relative z-10 p-6 sm:p-8 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[34%] md:flex-col md:justify-center md:p-10">
           <h2 className="m-0 display text-[clamp(24px,2.5vw,36px)]">
@@ -48,7 +48,7 @@ export default function LabPage() {
         </div>
         <div className="relative aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
           <Image
-            src="/lab/exploded/cover.jpg"
+            src="/lab/exploded/opened.jpg"
             alt=""
             fill
             preload

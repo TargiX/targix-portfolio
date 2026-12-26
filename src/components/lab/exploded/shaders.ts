@@ -142,9 +142,9 @@ void main() {
 `.replace("uOffsetXY()", "uOffset.xy").replace("uniform vec2 uHalf;", "uniform vec2 uHalf;\nuniform vec3 uOffset;");
 
 export const DAYLIGHT = {
-  low: [0.565, 0.725, 0.79],
-  high: [0.795, 0.89, 0.922],
-  glow: [1, 0.915, 0.82],
+  low: [0.859, 0.898, 0.965],
+  high: [0.969, 0.965, 0.98],
+  glow: [1, 0.957, 0.886],
 } as const;
 
 export const WALL_VERT = /* glsl */ `
@@ -164,7 +164,33 @@ uniform float uTime;
 uniform vec3 uLow;
 uniform vec3 uHigh;
 uniform vec3 uGlow;
+uniform float uFan;   // low sun through the stack: every sheet throws its own colour
+uniform float uFanMid; // the sheet this far off the wall throws its colour straight back
+uniform float uNight; // the same colours as lamplight on a dark wall
+uniform float uClear; // share of the screen, from the bottom, kept plain for words
 ${LIGHT}
+/** Colour carried to the wall by a sun so low that the sheets' casts come apart. */
+vec3 fan(vec3 p, out float covered) {
+  vec3 through = vec3(1.0);
+  covered = 0.0;
+  vec2 slope = vec2(3.5 + uLight.x * 0.03, 1.0 + uLight.y * 0.03);
+  for (int i = 0; i < SHEETS; i++) {
+    float gap = uPlane[i].x - p.z;
+    if (uGel[i].a < 0.01 || gap < 0.07) continue;
+    vec2 q = p.xy + slope * (gap - uFanMid) - uRect[i].xy;
+    q.y -= q.x * 0.22; // the sun stands to one side, so the panes lean
+    q.x -= q.y * 0.3;
+    q.y += 9.0; // and it is low, so they run far down the wall
+    float soft = 0.05 + gap * 0.022;
+    float d = sdBox(q, uRect[i].zw * vec2(1.15, 1.9) + vec2(0.0, 9.0), 0.9);
+    float cover = (1.0 - smoothstep(-soft, soft, d)) * min(1.0, uGel[i].a * 1.6);
+    vec3 gel = uGel[i].rgb / max(max(uGel[i].r, uGel[i].g), max(uGel[i].b, 0.05));
+    through *= mix(vec3(1.0), mix(vec3(1.0), gel, 0.6), cover);
+    covered = max(covered, cover);
+  }
+  return through;
+}
+
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec2 suv = gl_FragCoord.xy / uRes;
@@ -174,7 +200,16 @@ void main() {
   col = mix(col, uGlow, glow * 0.5);
   vec3 lit = lightThrough(vP);
   // a closed stack would multiply down to black; daylight fills the room
-  col *= mix(vec3(1.0), max(lit, vec3(0.2, 0.25, 0.3)), 0.52);
+  col *= mix(vec3(1.0), max(lit, vec3(0.2, 0.25, 0.3)), mix(0.52, 0.1, uFan));
+  if (uFan > 0.001) {
+    float covered;
+    vec3 through = fan(vP, covered);
+    float top = max(through.r, max(through.g, through.b));
+    vec3 day = col * through / mix(1.0, max(top, 0.4), 0.85);
+    vec3 night = col + (through / max(top, 0.4)) * (through / max(top, 0.4)) * covered * 0.3;
+    float shown = uFan * smoothstep(uClear - 0.12, uClear + 0.14, suv.y + step(uClear, 0.0));
+    col = mix(col, mix(day, night, uNight), shown);
+  }
   col += (hash(gl_FragCoord.xy) - 0.5) * 0.012;
   gl_FragColor = vec4(col, 1.0);
 }

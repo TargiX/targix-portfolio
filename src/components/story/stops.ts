@@ -34,7 +34,7 @@ export const STOPS: Stop[] = [
       { label: "Read the case study", href: "/work/phosphene" },
       { label: "Open Phosphene", href: "https://phosphene.cc" },
     ],
-    still: [{ src: "/lab/exploded/cover.jpg", alt: "The Phosphene result card in front of its earlier versions", width: 1600, height: 900 }],
+    still: [{ src: "/lab/exploded/opened.jpg", alt: "The Phosphene result card in front of its earlier versions", width: 1600, height: 900 }],
   },
   {
     id: "signalops",
@@ -77,17 +77,18 @@ export const STOPS: Stop[] = [
   },
 ];
 
-type Room = { low: string; high: string; glow: string };
+/** fan: how strongly the glass throws its colour across the wall. None where the mix turns brown. */
+type Room = { low: string; high: string; glow: string; fan: number };
 
 /** The wall takes the colour of what stands in front of it: morning first, evening last. */
 export const ROOMS: Room[] = [
-  { low: "#90b9c9", high: "#cbe3eb", glow: "#ffe9d1" },
-  { low: "#8dbde2", high: "#cfe5f4", glow: "#fff4dc" },
-  { low: "#eaa98a", high: "#f8dcc8", glow: "#fff1d2" },
-  { low: "#8ac9af", high: "#d2ecdd", glow: "#fffbd8" },
-  { low: "#a9a0de", high: "#dedaf5", glow: "#ffe8ee" },
-  { low: "#eab15c", high: "#f9e1b0", glow: "#fff6d8" },
-  { low: "#10183a", high: "#3a4478", glow: "#f08a55" },
+  { low: "#dbe5f6", high: "#f7f6fa", glow: "#fff4e2", fan: 1 },
+  { low: "#8dbde2", high: "#cfe5f4", glow: "#fff4dc", fan: 0.7 },
+  { low: "#eaa98a", high: "#f8dcc8", glow: "#fff1d2", fan: 0 },
+  { low: "#8ac9af", high: "#d2ecdd", glow: "#fffbd8", fan: 0.7 },
+  { low: "#a9a0de", high: "#dedaf5", glow: "#ffe8ee", fan: 0.7 },
+  { low: "#eab15c", high: "#f9e1b0", glow: "#fff6d8", fan: 0 },
+  { low: "#10183a", high: "#3a4478", glow: "#f08a55", fan: 1 },
 ];
 
 export const EVENING = ROOMS.length - 1;

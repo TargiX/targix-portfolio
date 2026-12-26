@@ -7,7 +7,7 @@ import type { CaseMeta } from "@/lib/content";
 function RoomPicture({ slug, eager = false }: { slug: string; eager?: boolean }) {
   return (
     <Image
-      src={`/story/rooms/${slug}.webp`}
+      src={`/story/light/${slug}.webp`}
       alt=""
       fill
       preload={eager}

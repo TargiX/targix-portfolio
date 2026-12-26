@@ -2,18 +2,10 @@
 
 import { useRef, type CSSProperties } from "react";
 
-type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+import { LEVEL_FILL, type Day } from "@/lib/contrib-levels";
 
-const LEVEL_FILL = [
-  "var(--line-soft)",
-  "color-mix(in oklab, var(--accent-2) 28%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent-2) 52%, var(--bg-2))",
-  "color-mix(in oklab, var(--accent-2) 76%, var(--bg-2))",
-  "var(--accent-2)",
-] as const;
-
-// the panel revealed mid-flip — a brighter accent shade, like a flip-board tile
-const BACK_FILL = "color-mix(in oklab, var(--accent-2) 55%, var(--bg-2))";
+// the other side of a tile, seen while it turns over
+const BACK_FILL = "#ff9a72";
 
 const GAP = 3;
 const FLIP_HOLD = 650; // ms a flipped cell stays before turning back (the trail)
@@ -39,7 +31,8 @@ export function ContribGrid({
   const weekCount = Math.max(weeks.length, 1);
   const gridStyle = {
     "--contrib-gap": `${GAP}px`,
-    width: gridW,
+    width: "100%",
+    minWidth: gridW,
     paddingTop: topPad,
   } as CSSProperties;
 
@@ -115,7 +108,7 @@ export function ContribGrid({
                     data-label={`${day.count} contribution${day.count === 1 ? "" : "s"} · ${day.date}`}
                   >
                     <div className="contrib-flip">
-                      <span className="contrib-face contrib-front" style={{ background: LEVEL_FILL[day.level] }} />
+                      <span className="contrib-face contrib-front" data-empty={day.level === 0 || undefined} style={{ background: LEVEL_FILL[day.level] }} />
                       <span className="contrib-face contrib-back" style={{ background: BACK_FILL }} />
                     </div>
                   </div>

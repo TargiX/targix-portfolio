@@ -2,7 +2,7 @@
 .root {
   --ink: #0d2439;
   --ink-soft: #2c4a60;
-  --wall: #b7d2de;
+  --wall: #ebeff8;
   --signal: #a93a0c;
   position: relative;
   color: var(--ink);

@@ -129,7 +129,7 @@ export class Studio {
   private back: THREE.FramebufferTexture | null = null;
   private shared: Record<string, THREE.IUniform>;
   private textures: THREE.Texture[] = [];
-  private rooms = ROOMS.map((room) => ({ low: rgb(room.low), high: rgb(room.high), glow: rgb(room.glow) }));
+  private rooms = ROOMS.map((room) => ({ low: rgb(room.low), high: rgb(room.high), glow: rgb(room.glow), fan: room.fan }));
 
   private stageTarget = 0;
   private stage = 0;
@@ -184,6 +184,10 @@ export class Studio {
           uLow: { value: this.rooms[0].low.clone() },
           uHigh: { value: this.rooms[0].high.clone() },
           uGlow: { value: this.rooms[0].glow.clone() },
+          uFan: { value: 1 },
+          uFanMid: { value: 10 },
+          uNight: { value: 0 },
+          uClear: { value: 0 },
         },
         depthWrite: false,
       }),
@@ -425,10 +429,11 @@ export class Studio {
     const from = Math.min(EVENING - 1, Math.floor(s));
     // night falls early, before amber and navy can mix to mud
     const t = from === EVENING - 1 ? smooth((s - from) / 0.55) : smooth(s - from);
-    const { uLow, uHigh, uGlow } = this.wall.material.uniforms;
+    const { uLow, uHigh, uGlow, uFan } = this.wall.material.uniforms;
     (uLow.value as THREE.Vector3).lerpVectors(this.rooms[from].low, this.rooms[from + 1].low, t);
     (uHigh.value as THREE.Vector3).lerpVectors(this.rooms[from].high, this.rooms[from + 1].high, t);
     (uGlow.value as THREE.Vector3).lerpVectors(this.rooms[from].glow, this.rooms[from + 1].glow, t);
+    uFan.value = mix(this.rooms[from].fan, this.rooms[from + 1].fan, t);
   }
 
   private draw() {
@@ -464,6 +469,8 @@ export class Studio {
     const wallZ = mix(-7.6, -10.5, stack);
     this.wall.position.z = wallZ;
     this.wall.material.uniforms.uWallZ.value = wallZ;
+    this.wall.material.uniforms.uNight.value = evening;
+    this.wall.material.uniforms.uClear.value = wide ? 0 : 0.42; // words stand under the glass there
 
     const rects = this.shared.uRect.value as THREE.Vector4[];
     const gels = this.shared.uGel.value as THREE.Vector4[];

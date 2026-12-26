@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: absoluteUrl("/story/og.jpg"),
+        url: absoluteUrl("/story/preview.jpg"),
         width: 1200,
         height: 630,
         alt: SITE.title,
@@ -67,13 +67,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE.title,
     description: SITE.description,
-    images: [absoluteUrl("/story/og.jpg")],
+    images: [absoluteUrl("/story/preview.jpg")],
   },
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#cbe3eb",
+  themeColor: "#f7f6fa",
 };
 
 export default function RootLayout({
