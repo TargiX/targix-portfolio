@@ -61,18 +61,22 @@ export const STOPS: Stop[] = [
   },
   {
     id: "ios",
-    title: "Three apps on the App Store",
+    title: "Five apps on the App Store",
     when: "My own products, iPhone",
-    text: "Sleepy AGI tells the day's AI and tech news as a calm audio briefing. Phosphene turns your photos into finished looks. Frume cuts a photograph into a puzzle. I designed, built and published all three.",
+    text: "Phosphene turns your photos into finished looks and videos. Frume cuts a photograph into a puzzle. In Hatchling you hatch a creature and raise it. Inkprint draws a tattoo and prints the stencil at true size. Sleepy AGI tells the day's AI and tech news as a calm audio briefing. I designed, built and published all five.",
     links: [
-      { label: "Sleepy AGI", href: "https://apps.apple.com/app/sleepy-agi/id6788091465" },
-      { label: "Phosphene", href: "https://apps.apple.com/app/phosphene-ai-photoshoot-studio/id6787385939" },
-      { label: "Frume", href: "https://apps.apple.com/app/frume/id1639767109" },
+      { label: "Phosphene", href: "https://apps.apple.com/app/id6787385939" },
+      { label: "Frume", href: "https://apps.apple.com/app/id1639767109" },
+      { label: "Hatchling", href: "https://apps.apple.com/app/id6814337355" },
+      { label: "Inkprint", href: "https://apps.apple.com/app/id6817196456" },
+      { label: "Sleepy AGI", href: "https://apps.apple.com/app/id6788091465" },
     ],
     still: [
-      { src: "/story/sleepy-agi.webp", alt: "Sleepy AGI playing tonight's episode", width: 780, height: 1620 },
       { src: "/story/phosphene-ios.webp", alt: "Phosphene template catalog", width: 780, height: 1620 },
-      { src: "/story/frume.webp", alt: "Frume puzzle setup", width: 780, height: 1620 },
+      { src: "/story/frume-game.webp", alt: "A penguin photo being put together in Frume", width: 780, height: 1620 },
+      { src: "/story/hatchling.webp", alt: "A hatched creature at home in Hatchling", width: 780, height: 1620 },
+      { src: "/story/inkprint.webp", alt: "A tiger tattoo tried on an upper arm in Inkprint", width: 780, height: 1620 },
+      { src: "/story/sleepy-agi.webp", alt: "Sleepy AGI playing tonight's episode", width: 780, height: 1620 },
     ],
   },
 ];
@@ -87,7 +91,7 @@ export const ROOMS: Room[] = [
   { low: "#eaa98a", high: "#f8dcc8", glow: "#fff1d2", fan: 0 },
   { low: "#8ac9af", high: "#d2ecdd", glow: "#fffbd8", fan: 0.7 },
   { low: "#a9a0de", high: "#dedaf5", glow: "#ffe8ee", fan: 0.7 },
-  { low: "#eab15c", high: "#f9e1b0", glow: "#fff6d8", fan: 0 },
+  { low: "#f6cd83", high: "#fdedc9", glow: "#fff8e2", fan: 0 },
   { low: "#10183a", high: "#3a4478", glow: "#f08a55", fan: 1 },
 ];
 

@@ -1,4 +1,4 @@
-export const MAX_SHEETS = 10;
+export const MAX_SHEETS = 12;
 
 /**
  * Light is a small softbox at uLight. Every surface traces one ray to it and
