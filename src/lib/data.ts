@@ -46,16 +46,16 @@ export const FEATURED: Project[] = [
     role: "Founder-led · Design + Engineering",
     title: "Phosphene",
     blurb:
-      "My AI image product for web and iOS, built and operated end to end. It starts with templates and opens into graph-based tools for users who need more control.",
-    tags: ["Nuxt 4", "Vue 3", "iOS", "AI workflows", "Product design", "Payments"],
+      "My AI studio for the web and iPhone. It makes pictures, video, short films and small browser games from a sentence, a photo or a template.",
+    tags: ["Nuxt 4", "Vue 3", "iOS", "AI video", "Product design", "Payments"],
     links: [
       { label: "phosphene.cc", href: "https://phosphene.cc" },
       { label: "App Store", href: "https://apps.apple.com/app/id6787385939" },
       { label: "case study", href: "/work/phosphene" },
     ],
     caseSlug: "phosphene",
-    thumb: "/work/phosphene/phosphene-landing-showcase.jpg",
-    evidenceCaption: "Phosphene landing page. I designed and built the web and iOS product, including payments and provider integration.",
+    thumb: "/work/phosphene/cover-2026-12.jpg",
+    evidenceCaption: "Phosphene home page, December 2026. I designed and built the web and iOS product, including payments and provider integration.",
   },
   {
     index: "③",
@@ -194,7 +194,7 @@ export const IOS_APPS: (Project & { imageAlt: string; decision: string })[] = [
     decision: "Keep one-finger play available while using pinch to zoom into larger boards.",
     tags: ["iOS", "Gestures", "Photos", "App Store"],
     links: [{ label: "App Store", href: "https://apps.apple.com/app/id1639767109" }],
-    thumb: "/story/frume-game.webp",
+    thumb: "/story/apps/frume.webp",
     imageAlt: "A penguin photo being put together in Frume, with the piece tray below",
   },
   {
@@ -218,7 +218,7 @@ export const IOS_APPS: (Project & { imageAlt: string; decision: string })[] = [
     decision: "Let the food you give decide which form the creature grows into.",
     tags: ["iOS", "Game", "AI images", "App Store"],
     links: [{ label: "App Store", href: "https://apps.apple.com/app/id6814337355" }],
-    thumb: "/story/hatchling.webp",
+    thumb: "/story/apps/hatchling.webp",
     imageAlt: "A hatched creature at home in Hatchling",
   },
   {
@@ -230,7 +230,7 @@ export const IOS_APPS: (Project & { imageAlt: string; decision: string })[] = [
     decision: "Print check bars on every PDF, so a person can measure that the printer kept the size.",
     tags: ["iOS", "AI images", "Vector PDF", "App Store"],
     links: [{ label: "App Store", href: "https://apps.apple.com/app/id6817196456" }],
-    thumb: "/story/inkprint.webp",
+    thumb: "/story/apps/inkprint.webp",
     imageAlt: "A tiger tattoo tried on an upper arm in Inkprint",
   },
 ];

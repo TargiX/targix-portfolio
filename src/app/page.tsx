@@ -8,7 +8,7 @@ import { GitHubActivity } from "@/components/server/github-activity";
 import { GitHubContributions } from "@/components/server/github-contributions";
 import { SiteNav } from "@/components/site-nav";
 import { CompactProjectCard } from "@/components/compact-project-card";
-import { STOPS } from "@/components/story/stops";
+import { ROOMS, STOPS } from "@/components/story/stops";
 import { Story } from "@/components/story/story";
 import styles from "@/components/story/story.module.css";
 import { VietnamClock } from "@/components/vietnam-clock";
@@ -102,14 +102,23 @@ export default function Home() {
           </header>
 
           <div id="work">
-            {STOPS.map((stop) => (
-              <section key={stop.id} id={stop.id} data-stop className={styles.section} aria-labelledby={`${stop.id}-title`}>
+            {STOPS.map((stop, i) => (
+              <section
+                key={stop.id}
+                id={stop.id}
+                data-stop
+                data-app={stop.app || undefined}
+                data-words={ROOMS[i + 1].words}
+                className={styles.section}
+                aria-labelledby={`${stop.id}-title`}
+              >
                 <div className={styles.copy} data-text>
                   <p className={styles.when}>{stop.when}</p>
                   <h2 id={`${stop.id}-title`} className={styles.title}>
                     {stop.title}
                   </h2>
-                  <p className={styles.text}>{stop.text}</p>
+                  <p className={styles.lead}>{stop.lead}</p>
+                  {stop.text ? <p className={styles.text}>{stop.text}</p> : null}
                   {stop.caption ? <p className={styles.caption}>{stop.caption}</p> : null}
                   <ul className={styles.links}>
                     {stop.links.map((link) => (
@@ -117,7 +126,7 @@ export default function Home() {
                         {link.href.startsWith("/") ? (
                           <Link href={link.href}>{link.label}</Link>
                         ) : (
-                          <a href={link.href} target="_blank" rel="noreferrer">
+                          <a href={link.href} target="_blank" rel="noreferrer" className={stop.app ? styles.button : undefined}>
                             {link.label}
                           </a>
                         )}
@@ -126,9 +135,7 @@ export default function Home() {
                   </ul>
                 </div>
                 <div className={styles.still}>
-                  {stop.still.map((picture) => (
-                    <Image key={picture.src} {...picture} alt={picture.alt} sizes="(min-width: 900px) 60vw, 100vw" />
-                  ))}
+                  <Image {...stop.still} alt={stop.still.alt} sizes={stop.app ? "320px" : "(min-width: 900px) 60vw, 100vw"} />
                 </div>
               </section>
             ))}

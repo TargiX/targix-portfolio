@@ -6,7 +6,7 @@ export const MAX_SHEETS = 12;
  * by the acrylic, soften with distance, and slide as the light moves.
  * All sheets are parallel, which makes the crossing test a rounded-box lookup.
  */
-const LIGHT = /* glsl */ `
+export const LIGHT = /* glsl */ `
 #define SHEETS ${MAX_SHEETS}
 uniform vec3 uLight;
 uniform vec4 uRect[SHEETS];   // centre xy, half size
@@ -36,15 +36,41 @@ vec3 lightThrough(vec3 p) {
 }
 `;
 
+/** Colour carried to the wall by a sun so low that the sheets' casts come apart. */
+export const FAN = /* glsl */ `
+uniform float uFanMid; // the sheet this far off the wall throws its colour straight back
+vec3 fan(vec3 p, out float covered) {
+  vec3 through = vec3(1.0);
+  covered = 0.0;
+  vec2 slope = vec2(3.5 + uLight.x * 0.03, 1.0 + uLight.y * 0.03);
+  for (int i = 0; i < SHEETS; i++) {
+    float gap = uPlane[i].x - p.z;
+    if (uGel[i].a < 0.01 || gap < 0.07) continue;
+    vec2 q = p.xy + slope * (gap - uFanMid) - uRect[i].xy;
+    q.y -= q.x * 0.22; // the sun stands to one side, so the panes lean
+    q.x -= q.y * 0.3;
+    q.y += 9.0; // and it is low, so they run far down the wall
+    float soft = 0.05 + gap * 0.022;
+    float d = sdBox(q, uRect[i].zw * vec2(1.15, 1.9) + vec2(0.0, 9.0), 0.9);
+    float cover = (1.0 - smoothstep(-soft, soft, d)) * min(1.0, uGel[i].a * 1.6);
+    vec3 gel = uGel[i].rgb / max(max(uGel[i].r, uGel[i].g), max(uGel[i].b, 0.05));
+    through *= mix(vec3(1.0), mix(vec3(1.0), gel, 0.6), cover);
+    covered = max(covered, cover);
+  }
+  return through;
+}
+`;
+
 export const SHEET_VERT = /* glsl */ `
 uniform vec3 uOffset;
+uniform float uSize;
 varying vec3 vRaw;
 varying vec3 vP;
 varying vec3 vN;
 varying vec3 vViewN;
 void main() {
   vRaw = position;
-  vP = position + uOffset;
+  vP = position * uSize + uOffset;
   vN = normal;
   vViewN = normalize(normalMatrix * normal);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -165,32 +191,10 @@ uniform vec3 uLow;
 uniform vec3 uHigh;
 uniform vec3 uGlow;
 uniform float uFan;   // low sun through the stack: every sheet throws its own colour
-uniform float uFanMid; // the sheet this far off the wall throws its colour straight back
 uniform float uNight; // the same colours as lamplight on a dark wall
 uniform float uClear; // share of the screen, from the bottom, kept plain for words
 ${LIGHT}
-/** Colour carried to the wall by a sun so low that the sheets' casts come apart. */
-vec3 fan(vec3 p, out float covered) {
-  vec3 through = vec3(1.0);
-  covered = 0.0;
-  vec2 slope = vec2(3.5 + uLight.x * 0.03, 1.0 + uLight.y * 0.03);
-  for (int i = 0; i < SHEETS; i++) {
-    float gap = uPlane[i].x - p.z;
-    if (uGel[i].a < 0.01 || gap < 0.07) continue;
-    vec2 q = p.xy + slope * (gap - uFanMid) - uRect[i].xy;
-    q.y -= q.x * 0.22; // the sun stands to one side, so the panes lean
-    q.x -= q.y * 0.3;
-    q.y += 9.0; // and it is low, so they run far down the wall
-    float soft = 0.05 + gap * 0.022;
-    float d = sdBox(q, uRect[i].zw * vec2(1.15, 1.9) + vec2(0.0, 9.0), 0.9);
-    float cover = (1.0 - smoothstep(-soft, soft, d)) * min(1.0, uGel[i].a * 1.6);
-    vec3 gel = uGel[i].rgb / max(max(uGel[i].r, uGel[i].g), max(uGel[i].b, 0.05));
-    through *= mix(vec3(1.0), mix(vec3(1.0), gel, 0.6), cover);
-    covered = max(covered, cover);
-  }
-  return through;
-}
-
+${FAN}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec2 suv = gl_FragCoord.xy / uRes;

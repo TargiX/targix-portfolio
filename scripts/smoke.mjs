@@ -98,8 +98,8 @@ try {
     (await page.locator("#more li article").count()) === 4,
   );
   check(
-    "the story has 5 stops and leads to the card demo",
-    (await page.locator("#work [data-stop]").count()) === 5 &&
+    "the story has 9 stops and leads to the card demo",
+    (await page.locator("#work [data-stop]").count()) === 9 &&
       (await page.locator('#phosphene a[href="/lab/exploded"]').count()) === 1,
   );
   check(

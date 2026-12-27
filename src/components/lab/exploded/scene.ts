@@ -3,6 +3,8 @@ import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.j
 
 import { drawFrontBase, drawFrontImage, drawFrontParts, drawSheet, HITS, makeCanvas, PARTS, type FrontHit, type Rect } from "./draw-card";
 import { CARD, IMAGE, LAYERS } from "./layers";
+import { smoothRect } from "@/components/story/shape";
+
 import { DAYLIGHT, MAX_SHEETS, SHEET_FRAG, SHEET_VERT, WALL_FRAG, WALL_VERT } from "./shaders";
 
 const PX = 100; // card pixels per world unit
@@ -51,21 +53,25 @@ export function rgb(hex: string) {
   return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-export function slab(half: THREE.Vector2, radius: number, depth: number) {
+export function slab(half: THREE.Vector2, radius: number, depth: number, smooth = false) {
   const bevel = Math.min(0.035, depth * 0.35);
   const w = half.x - bevel;
   const h = half.y - bevel;
   const r = Math.max(0.01, radius - bevel);
   const s = new THREE.Shape();
-  s.moveTo(-w + r, -h);
-  s.lineTo(w - r, -h);
-  s.absarc(w - r, -h + r, r, -Math.PI / 2, 0, false);
-  s.lineTo(w, h - r);
-  s.absarc(w - r, h - r, r, 0, Math.PI / 2, false);
-  s.lineTo(-w + r, h);
-  s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI, false);
-  s.lineTo(-w, -h + r);
-  s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5, false);
+  if (smooth) {
+    smoothRect(s, 0, 0, w, h, r);
+  } else {
+    s.moveTo(-w + r, -h);
+    s.lineTo(w - r, -h);
+    s.absarc(w - r, -h + r, r, -Math.PI / 2, 0, false);
+    s.lineTo(w, h - r);
+    s.absarc(w - r, h - r, r, 0, Math.PI / 2, false);
+    s.lineTo(-w + r, h);
+    s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI, false);
+    s.lineTo(-w, -h + r);
+    s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5, false);
+  }
   const geometry = new THREE.ExtrudeGeometry(s, {
     depth: depth - bevel * 2,
     bevelEnabled: true,
@@ -248,6 +254,7 @@ export class ExplodedScene {
         ...this.shared,
         uPrint: { value: o.print },
         uOffset: { value: new THREE.Vector3() },
+        uSize: { value: 1 },
         uTint: { value: tint },
         uDensity: { value: o.density },
         uBody: { value: o.body },
