@@ -1,76 +1,89 @@
 ---
 slug: phosphene
 title: Phosphene
-year: "Ongoing"
+year: "2024 to now"
 role: Solo founder · Design + Eng
-blurb: A template-first AI image product for web and iOS. Users pick a curated outcome, add references or small tweaks, generate results, then open deeper graph and workflow tools only when they need them.
-tags: ["Nuxt 4", "Vue 3", "iOS", "tRPC", "Prisma", "Postgres", "Redis", "Hetzner S3", "D3", "Vue Flow", "fal.ai", "Gemini", "Paddle", "Auth.js", "Sentry", "PostHog"]
+blurb: An AI studio for pictures, video, short films and small browser games, on the web and iPhone. I design it, build it and run it.
+tags: ["Nuxt 4", "Vue 3", "TypeScript", "tRPC", "Prisma", "Postgres", "Redis", "Capacitor", "StoreKit", "Three.js", "fal.ai", "Gemini", "OpenAI", "Claude", "Creem", "Hetzner", "Cloudflare", "Sentry", "PostHog"]
 links:
   - { label: "phosphene.cc", href: "https://phosphene.cc" }
   - { label: "App Store", href: "https://apps.apple.com/app/phosphene-ai-photoshoot-studio/id6787385939" }
   - { label: "github", href: "https://github.com/TargiX" }
-cover: "/work/phosphene/phosphene-landing-showcase.jpg"
+cover: "/work/phosphene/cover-2026-12.jpg"
 order: 2
 featured: true
 ---
 
 <CaseTLDR
   role="Solo founder · Design + Engineering"
-  line="An AI image product for web and iOS that I design, build, and operate end to end."
+  line="It began as a graph editor for prompts. Today one sentence can become a picture, a film or a game."
   stack="Nuxt, Vue, TypeScript, tRPC, Prisma, Postgres"
 >
 
-- Developed the product across web and an iOS app
-- Shipped a guided template flow: choose an outcome, add references, adjust inputs, generate
-- Kept graph and workflow tools available for deeper control after the first interaction
-- Built generation, saved history, authentication, payments, and operational monitoring
+- Pictures and video from a sentence, a photo or one of more than 6,100 templates
+- Genema, which turns an idea or a script into a film made of scenes
+- LeGend, which turns one sentence into a 2D or 3D browser game with its own link
+- An iPhone app, payments, a job queue, releases, monitoring and support
 
 </CaseTLDR>
 
-## Problem
+<PhospheneScreen screen="home" />
 
-A blank prompt asks users to describe both the image they want and how to get a model to produce it. Phosphene originally led with a graph workspace, which exposed those decisions before a user could make their first image.
+## From a graph to a sentence
 
-## My responsibility
-
-I own product direction, interface design, frontend and backend implementation, provider integration, payments, deployment, and support. That lets me follow a problem across the whole flow, from the first screen to the generation job and saved result.
-
-## Key decision: templates first
-
-I changed the entry point from the advanced workspace to a catalog of visual outcomes. Users choose a template, supply the requested references, adjust guided fields, and generate. Graph and workflow tools remain available when they want more control.
-
-The tradeoff is curation: each template needs examples, input requirements, useful defaults, and compatible model settings. In return, the first interaction has a defined path instead of an open-ended prompt.
-
-## What changed
-
-**Before:** users started with the power-user workspace and its prompt structure. **Now:** a guided form turns their references and choices into a generation request, with the deeper workspace available afterward.
-
-<PhospheneScreen screen="template" />
-
-## Engineering behind the flow
-
-A shared prompt compiler translates template fields, references, and graph state into provider requests. Adapters keep provider-specific inputs and failures behind a consistent application boundary.
-
-<PromptCompilerArtifact compact />
-
-Generated images retain their prompt, model, history, and lineage. Users can revisit results and expand into graph tools without losing the context of the original generation.
-
-<PhospheneScreen screen="feed" />
-
-The card in that feed went through several versions. [Take it apart](/lab/exploded) to see its loading and failed states and the designs it replaced.
-
-## Technical decisions
-
-- **Nuxt and Vue:** a client-heavy editor with shared reactive state; server routes support the product around it.
-- **tRPC internally, explicit server endpoints externally:** typed application contracts, with separate boundaries for webhooks, authentication, and provider requests.
-- **Prisma and Postgres:** a relational core for users, payments, generation metadata, saved state, and image lineage.
-- **Provider adapters:** external models can change while the product keeps stable concepts for inputs, jobs, results, and errors.
-- **D3 and Vue Flow:** separate surfaces for freeform graph exploration and connected workflow modules.
+I started Phosphene in October 2024 as a graph. Subject, setting, mood and style were nodes, and people connected them into a prompt. It gave a lot of control, and it asked for all of it before the first picture.
 
 <PhospheneScreen screen="graph" />
 
-## Operating the product
+Templates turned the order around. The finished picture comes first, then the one or two things it needs from you, usually a photo. The hard part moved to my side: every template needs a good example, clear inputs and a model that can repeat the result.
 
-I also maintain subscriptions and credits, storage, rate limits, monitoring, and deployment. Sentry and PostHog support investigation across the interface and generation flow; GitHub Actions deploys the application to a self-managed Hetzner/PM2 setup.
+<PhospheneScreen screen="template" />
 
-Provider timeouts, rejected inputs, and failed jobs need understandable next steps. Those operational details are part of the interface work, alongside the successful generation path.
+Now a sentence, a photo and a template all start in the same place. The major image and video models sit behind one prompt box, and the price in credits is on the button before anything runs.
+
+## From one clip to a whole film
+
+People were pasting whole scripts into a box that makes one five-second clip. Genema is my answer to that. It splits an idea or a script into scenes, shows the scenes and the price of the film, then makes the clips and joins them into one file with sound.
+
+<PhospheneFilm />
+
+Each scene stays separate after the film is done, so people can swap an ending or make one shot again and keep the rest.
+
+<PhospheneScreen screen="genema" />
+
+## Games from one sentence
+
+LeGend writes a small game that runs in the browser, on a computer or a phone. It takes three to five minutes. The baker from the film above became the hero of the first game here, from a clip and one sentence.
+
+<PhospheneGames />
+
+A model writes the code of each game after reading a stranger's words, so I treat that code as untrusted. It runs in a sandboxed frame with no network access. Before the author sees a new game, their browser plays a test round. If the game crashes, hangs or wins by itself, it goes back for repair.
+
+## What happens after Generate
+
+Many companies' models do the work, and each one is slow or fails in its own way. The person should see one product, so every request takes the same path:
+
+1. **The price is agreed.** The server checks the quote again before it accepts the job.
+2. **The credits are held.** If the job fails, they go back to the balance by themselves.
+3. **The job goes into Postgres.** Workers pick it up from there, so people can close the tab. The iPhone app sends a notification when the result is ready.
+4. **A provider makes the result.** When a model turns down a template, the job can move to another model, twice at most.
+5. **The result is saved with its recipe.** Prompt, model, settings and photo stay together, ready for the next version.
+
+The card that shows the result went through several designs. [Take the card apart](/lab/exploded) to see its loading and failed states and the versions it replaced.
+
+## The iPhone app
+
+<PhosphenePhone>
+
+The app shares its interface code with the web, inside a native shell. The parts people expect from an iPhone are native: the photo library, App Store purchases, notifications and saving to Photos.
+
+It also has its own order of things. On a phone people browse looks first and type later, so the app opens on templates.
+
+</PhosphenePhone>
+
+## Running it
+
+- **Payments:** Creem on the web and the App Store on iPhone, with credits, subscriptions and refunds.
+- **Releases:** the new version starts next to the old one and takes the traffic after its health check passes.
+- **Watching it:** Sentry for errors, PostHog for how people use it, and [SignalOps](/work/signalops), my own product, for the health of each provider.
+- **Data:** Postgres holds accounts, jobs, credits and the history of every result. Files are in object storage behind Cloudflare.

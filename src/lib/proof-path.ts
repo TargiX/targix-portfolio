@@ -65,13 +65,13 @@ export const PROOF_MODES: readonly ProofMode[] = [
       "Phosphene covers an AI product for web and iOS. Broker shows bill extraction inside a B2B workflow. SignalOps covers the operations behind generation.",
     stops: [
       {
-        eyebrow: "01 · image generation",
+        eyebrow: "01 · images, film and games",
         title: "Phosphene",
         description:
-          "I run this product across web and iOS. Users start from templates, generate images, and can move into graph-based tools when they need more control.",
+          "I run this product across web and iOS. People start from a sentence, a photo or a template and make pictures, video, short films and small games.",
         href: "/work/phosphene",
         action: "Open case study",
-        evidence: "Nuxt 4 · image generation · payments",
+        evidence: "Nuxt 4 · image and video generation · payments",
       },
       {
         eyebrow: "02 · bill extraction",

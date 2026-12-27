@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { STOPS, type StopId } from "./stops";
+import { ROOMS, STOPS, type StopId } from "./stops";
 import styles from "./story.module.css";
 
 type Mode = "loading" | "live" | "still";
@@ -111,6 +111,7 @@ export function Story({ children }: { children: React.ReactNode }) {
         document.documentElement.dataset.evening = body !== undefined && body.bottom < 34 ? "true" : "false";
         const under = body !== undefined && body.top <= 56 && body.bottom >= 40;
         document.documentElement.dataset.nav = under ? "solid" : "clear";
+        document.documentElement.dataset.words = ROOMS[Math.round(Math.min(value, STOPS.length))].words;
         if (hidden || document.hidden) studio.stop();
         else studio.start();
         return value;
@@ -166,6 +167,9 @@ export function Story({ children }: { children: React.ReactNode }) {
         measure();
       });
       sizer.observe(stage);
+      const words = stops.slice(1).map((stop) => stop.querySelector<HTMLElement>("[data-text]"));
+      const reader = new ResizeObserver(() => studio.setWords(words.map((copy) => copy?.offsetHeight ?? 0)));
+      for (const copy of words) if (copy) reader.observe(copy);
       window.addEventListener("scroll", measure, { passive: true });
       document.addEventListener("visibilitychange", measure);
       document.addEventListener("selectstart", onSelect);
@@ -178,6 +182,7 @@ export function Story({ children }: { children: React.ReactNode }) {
 
       cleanup = () => {
         sizer.disconnect();
+        reader.disconnect();
         window.removeEventListener("scroll", measure);
         document.removeEventListener("visibilitychange", measure);
         document.removeEventListener("selectstart", onSelect);
@@ -187,6 +192,7 @@ export function Story({ children }: { children: React.ReactNode }) {
         window.removeEventListener("pointercancel", onUp);
         delete document.documentElement.dataset.evening;
         delete document.documentElement.dataset.nav;
+        delete document.documentElement.dataset.words;
         for (const stop of stops) stop.querySelector<HTMLElement>("[data-text]")?.removeAttribute("style");
         studio.dispose();
       };

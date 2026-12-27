@@ -7,7 +7,7 @@ import { AnchorScrollytell, AnchorParallaxGallery } from "@/components/anchor-sc
 import { YouTubeEmbed } from "@/components/youtube-embed";
 import { BrokerVideos } from "@/components/broker-videos";
 import { BrokerShots } from "@/components/broker-showcase";
-import { PhospheneScreen } from "@/components/phosphene-screens";
+import { PhospheneFilm, PhospheneGames, PhosphenePhone, PhospheneScreen } from "@/components/phosphene-screens";
 import { RoomboardScreen } from "@/components/roomboard-screens";
 import { RoomboardThemeShowcase } from "@/components/roomboard-theme-showcase";
 import { PromptCompilerArtifact } from "@/components/prompt-compiler-artifact";
@@ -28,6 +28,9 @@ type MDXComponents = {
   BrokerVideos?: typeof BrokerVideos;
   BrokerShots?: typeof BrokerShots;
   PhospheneScreen?: typeof PhospheneScreen;
+  PhospheneFilm?: typeof PhospheneFilm;
+  PhospheneGames?: typeof PhospheneGames;
+  PhosphenePhone?: typeof PhosphenePhone;
   RoomboardScreen?: typeof RoomboardScreen;
   RoomboardThemeShowcase?: typeof RoomboardThemeShowcase;
   PromptCompilerArtifact?: typeof PromptCompilerArtifact;
@@ -154,6 +157,9 @@ export const mdxComponents: MDXComponents = {
   BrokerVideos,
   BrokerShots,
   PhospheneScreen,
+  PhospheneFilm,
+  PhospheneGames,
+  PhosphenePhone,
   RoomboardScreen,
   RoomboardThemeShowcase,
   PromptCompilerArtifact,

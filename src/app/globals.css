@@ -1323,7 +1323,8 @@ html[data-nav="solid"] .site-nav {
   background: var(--bg);
 }
 
-html[data-evening="true"] .site-nav {
+html[data-evening="true"] .site-nav,
+html[data-words="light"]:not([data-nav="solid"]) .site-nav {
   color: #f3f1ff;
 }
 

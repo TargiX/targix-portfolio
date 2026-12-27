@@ -3,9 +3,12 @@ import * as THREE from "three";
 import { drawFrontStill, drawSheet, loadCardAssets, makeCanvas } from "@/components/lab/exploded/draw-card";
 import { CARD, LAYERS, type LayerId } from "@/components/lab/exploded/layers";
 import { rgb, slab } from "@/components/lab/exploded/scene";
-import { MAX_SHEETS, SHEET_FRAG, SHEET_VERT, WALL_FRAG, WALL_VERT } from "@/components/lab/exploded/shaders";
+import { MAX_SHEETS, SHEET_FRAG, SHEET_VERT, WALL_VERT } from "@/components/lab/exploded/shaders";
 
-import { EVENING, ROOMS, STOPS, type StopId } from "./stops";
+import { buildProps, loadProps, type Prop } from "./props";
+import { smoothRect } from "./shape";
+import { EVENING, POSE, ROOMS, STOPS, type StopId } from "./stops";
+import { STORY_WALL_FRAG } from "./wall";
 
 const FOV = 26;
 const DISTANCE = 24;
@@ -30,13 +33,16 @@ type Spec = {
   at: [number, number, number];
   /** sideways place while everything is stacked */
   row?: number;
-  /** height while everything is stacked, so a short sheet still shows over the others */
+  /** height and size while everything is stacked, so the phones still show over the others */
   rise?: number;
+  shrink?: number;
+  /** a phone: its screen is shown whole, inside a black frame */
+  phone?: boolean;
 };
 
 const glass = { radius: 0.3, depth: 0.2, density: 0.85, body: 0.16, frost: 1.6 };
-/** Three phones above, two below; in the stack all five stand in one row at the back. */
-const phone = { stop: "ios", w: 2.15, h: 4.2, ...glass, radius: 0.4, rise: 0.9 } as const;
+/** One phone fills a room; in the stack all five stand in one row at the back. */
+const phone = { w: 3.9, h: 8.08, ...glass, radius: 0.64, depth: 0.3, rise: 0.9, shrink: 0.54, phone: true, at: [0, -0.35, 0] as [number, number, number] };
 const layer = (id: LayerId) => {
   const found = LAYERS.find((item) => item.id === id);
   if (!found) throw new Error(`No card layer ${id}`);
@@ -50,17 +56,17 @@ const card = (id: LayerId, at: Spec["at"], depth: number): Spec => {
 /** Front to back while stacked. */
 const SPECS: Spec[] = [
   { stop: "broker", w: 9.9, h: 5.72, ...glass, tint: "#2b93e0", picture: "/story/broker.webp", at: [0, 0, 0] },
-  card("shipped", [-0.5, -0.35, 0.8], 0.14),
-  { ...card("generating", [0.2, 0.2, -1], 0.1), foil: 1 },
-  card("failed", [0.85, 0.75, -2.7], 0.1),
-  card("chips", [1.5, 1.3, -4.4], 0.1),
+  card("shipped", [-0.5, -0.6, 0.8], 0.14),
+  { ...card("generating", [0.2, -0.15, -1], 0.1), foil: 1 },
+  card("failed", [0.85, 0.3, -2.7], 0.1),
+  card("chips", [1.5, 0.75, -4.4], 0.1),
   { stop: "signalops", w: 9.7, h: 6.2, ...glass, tint: "#35c08c", picture: "/story/signalops.webp", at: [0, 0, 0] },
   { stop: "roomboard", w: 9.7, h: 6.2, ...glass, tint: "#7d68f2", picture: "/story/roomboard.webp", at: [0, 0, 0] },
-  { ...phone, tint: "#ff8f6a", picture: "/story/phosphene-ios.webp", at: [-2.55, 2.2, 0.4], row: -4 },
-  { ...phone, tint: "#f2a72e", picture: "/story/frume-game.webp", at: [0, 2.2, 0], row: -2 },
-  { ...phone, tint: "#2fc3a4", picture: "/story/hatchling.webp", at: [2.55, 2.2, -0.4], row: 0 },
-  { ...phone, tint: "#e8506a", picture: "/story/inkprint.webp", at: [-1.28, -2.2, 0.2], row: 2 },
-  { ...phone, tint: "#6b5be0", picture: "/story/sleepy-agi.webp", at: [1.28, -2.2, -0.2], row: 4 },
+  { ...phone, stop: "phosphene-app", tint: "#5f86ff", picture: "/story/apps/phosphene.webp", row: -4 },
+  { ...phone, stop: "frume", tint: "#ffb060", picture: "/story/apps/frume.webp", row: -2 },
+  { ...phone, stop: "hatchling", tint: "#7fe08a", picture: "/story/apps/hatchling.webp", row: 0 },
+  { ...phone, stop: "inkprint", tint: "#e8432f", picture: "/story/apps/inkprint.webp", row: 2 },
+  { ...phone, stop: "sleepy-agi", tint: "#8b6cff", picture: "/story/apps/sleepy.webp", row: 4 },
 ];
 
 type Sheet = {
@@ -97,11 +103,49 @@ async function loadPicture(src: string) {
 
 /** Everything the scene prints on glass. Loaded before the scene is built. */
 export async function loadStudio() {
-  const [tote, ...pictures] = await Promise.all([
+  const [tote, names, pictures] = await Promise.all([
     loadCardAssets(),
-    ...SPECS.map((spec) => (spec.picture ? loadPicture(spec.picture) : Promise.resolve(null))),
+    Promise.all(STOPS.map((stop) => loadPicture(`/story/names/${stop.id}.svg`))),
+    Promise.all(SPECS.map((spec) => (spec.picture ? loadPicture(spec.picture) : null))),
   ]);
-  return { tote, pictures };
+  return { tote, names, pictures };
+}
+
+function printPhone(spec: Spec, image: HTMLImageElement, scale: number) {
+  const px = 100 * scale;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(spec.w * px);
+  canvas.height = Math.round(spec.h * px);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("2D canvas is unavailable");
+  const x = canvas.width / 2;
+  const y = canvas.height / 2;
+  const rim = 0.07 * px;
+  const frame = 0.17 * px;
+  ctx.beginPath();
+  smoothRect(ctx, x, y, x - rim, y - rim, (spec.radius - 0.05) * px);
+  ctx.fillStyle = "#07070b";
+  ctx.fill();
+  ctx.beginPath();
+  smoothRect(ctx, x, y, x - frame, y - frame, (spec.radius - 0.15) * px);
+  ctx.clip();
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, frame, frame, canvas.width - frame * 2, canvas.height - frame * 2);
+  return canvas;
+}
+
+/** Empty space around a name, so its shadow has somewhere to fall. */
+const NAME_MARGIN = 0.07;
+
+/** A name as a mask the wall can paint with. */
+function printName(image: HTMLImageElement, width: number) {
+  const canvas = document.createElement("canvas");
+  const height = (width * image.naturalHeight) / image.naturalWidth;
+  const margin = width * NAME_MARGIN;
+  canvas.width = Math.round(width + margin * 2);
+  canvas.height = Math.round(height + margin * 2);
+  canvas.getContext("2d")?.drawImage(image, margin, margin, width, height);
+  return canvas;
 }
 
 function printPicture(spec: Spec, image: HTMLImageElement, scale: number) {
@@ -134,7 +178,21 @@ export class Studio {
   private back: THREE.FramebufferTexture | null = null;
   private shared: Record<string, THREE.IUniform>;
   private textures: THREE.Texture[] = [];
-  private rooms = ROOMS.map((room) => ({ low: rgb(room.low), high: rgb(room.high), glow: rgb(room.glow), fan: room.fan }));
+  private props: Prop[] = [];
+  private dropProps = () => {};
+  private disposed = false;
+  private words: number[] = [];
+  private names: { map: THREE.Texture; ratio: number; box: THREE.Vector4 }[] = [];
+  private lamp = { value: new THREE.Vector3() };
+  private rooms = ROOMS.map((room) => ({
+    low: rgb(room.low),
+    high: rgb(room.high),
+    glow: rgb(room.glow),
+    fan: room.fan,
+    stars: room.stars ?? 0,
+    name: rgb(room.name),
+    pose: room.pose ?? POSE,
+  }));
 
   private stageTarget = 0;
   private stage = 0;
@@ -182,7 +240,7 @@ export class Studio {
       new THREE.PlaneGeometry(300, 300),
       new THREE.ShaderMaterial({
         vertexShader: WALL_VERT,
-        fragmentShader: WALL_FRAG,
+        fragmentShader: STORY_WALL_FRAG,
         uniforms: {
           ...this.shared,
           uWallZ: { value: 0 },
@@ -193,6 +251,13 @@ export class Studio {
           uFanMid: { value: 10 },
           uNight: { value: 0 },
           uClear: { value: 0 },
+          uStars: { value: 0 },
+          uNameA: { value: null },
+          uNameB: { value: null },
+          uBoxA: { value: new THREE.Vector4(0, 0, 1, 1) },
+          uBoxB: { value: new THREE.Vector4(0, 0, 1, 1) },
+          uPaintA: { value: new THREE.Vector4(1, 1, 1, 0) },
+          uPaintB: { value: new THREE.Vector4(1, 1, 1, 0) },
         },
         depthWrite: false,
       }),
@@ -207,7 +272,7 @@ export class Studio {
       const picture = assets.pictures[i];
       let print: HTMLCanvasElement;
       if (picture) {
-        print = printPicture(spec, picture, spec.stop === "ios" ? scale * 1.4 : scale);
+        print = spec.phone ? printPhone(spec, picture, scale * 1.35) : printPicture(spec, picture, scale);
       } else {
         const sheet = makeCanvas(scale);
         if (spec.layer === "shipped") drawFrontStill(sheet.ctx, assets.tote);
@@ -217,8 +282,37 @@ export class Studio {
       this.addSheet(spec, print);
     });
 
+    const nameWidth = Math.min(2048, Math.max(900, window.innerWidth * this.dpr));
+    this.names = assets.names.map((image) => {
+      const map = new THREE.CanvasTexture(printName(image, nameWidth));
+      map.colorSpace = THREE.NoColorSpace;
+      map.anisotropy = 1;
+      this.textures.push(map);
+      return { map, ratio: image.naturalWidth / image.naturalHeight, box: new THREE.Vector4() };
+    });
+
     this.resize();
     for (const sheet of this.sheets) sheet.pos.copy(this.targetFor(sheet));
+    // the first screen does not wait for what stands further down the walk
+    loadProps()
+      .then((loaded) => this.addProps(loaded))
+      .catch((error) => console.error("[story] objects", error));
+  }
+
+  private addProps(assets: Awaited<ReturnType<typeof loadProps>>) {
+    if (this.disposed) return;
+    const built = buildProps(assets, this.lamp, this.renderer.capabilities.getMaxAnisotropy());
+    this.props = built.props;
+    this.dropProps = built.dispose;
+    for (const prop of this.props) {
+      prop.node.visible = false;
+      this.rig.add(prop.node);
+      if (prop.shadow) {
+        prop.shadow.visible = false;
+        prop.shadow.renderOrder = 0;
+        this.rig.add(prop.shadow);
+      }
+    }
   }
 
   private addSheet(spec: Spec, canvas: HTMLCanvasElement) {
@@ -238,6 +332,7 @@ export class Studio {
         ...this.shared,
         uPrint: { value: print },
         uOffset: { value: new THREE.Vector3() },
+        uSize: { value: 1 },
         uTint: { value: tint },
         uDensity: { value: spec.density },
         uBody: { value: spec.body },
@@ -252,7 +347,7 @@ export class Studio {
         uHalf: { value: half },
       },
     });
-    const mesh = new THREE.Mesh(slab(half, spec.radius, spec.depth), material);
+    const mesh = new THREE.Mesh(slab(half, spec.radius, spec.depth, spec.phone), material);
     // each sheet first copies what is already on screen, so glass is seen through glass
     mesh.onBeforeRender = () => {
       if (!this.back) return;
@@ -281,6 +376,11 @@ export class Studio {
   }
 
   /* ── state from the page ── */
+
+  /** Height of the words in each room, so a narrow screen leaves them their place. */
+  setWords(heights: number[]) {
+    this.words = heights;
+  }
 
   setStage(value: number) {
     this.stageTarget = value;
@@ -375,6 +475,21 @@ export class Studio {
     back.magFilter = THREE.LinearFilter;
     this.back = back;
     this.shared.uBack.value = back;
+    this.placeNames(width, height);
+  }
+
+  /** Each name runs the width of the page, right under the menu. */
+  private placeNames(width: number, height: number) {
+    const wide = width / height > 1.05;
+    const side = THREE.MathUtils.clamp(width * 0.044, 20, 72);
+    const top = 60 + (wide ? height * 0.022 : 8);
+    const room = window.innerHeight * (wide ? 0.4 : 0.2);
+    for (const name of this.names) {
+      const w = Math.min(width - side * 2, room * name.ratio);
+      const h = w / name.ratio;
+      const margin = w * NAME_MARGIN;
+      name.box.set(side - margin, height - top - h - margin, w + margin * 2, h + margin * 2).multiplyScalar(this.dpr);
+    }
   }
 
   private frame = (now: number) => {
@@ -427,6 +542,72 @@ export class Studio {
         sheet.pos[axis] += sheet.vel[axis] * dt;
       }
     });
+    for (const prop of this.props) this.moveProp(prop, dt);
+  }
+
+  /** Out of the phone as its room comes to rest, and away with it afterwards. */
+  private moveProp(prop: Prop, dt: number) {
+    const index = this.sheets.findIndex((sheet) => sheet.spec.stop === prop.stop);
+    const owner = this.sheets[index];
+    const near = 1 - Math.abs(this.stage - (owner.group + 1));
+    const wanted = smooth((near - 0.3 - prop.wait * 0.2) / 0.42);
+    const visible = near > 0.02;
+    if (!visible) {
+      prop.open = 0;
+      prop.vel.set(0, 0, 0);
+      prop.node.visible = false;
+      if (prop.shadow) prop.shadow.visible = false;
+      for (const material of prop.materials) if (material.uniforms.uDrawn) material.uniforms.uDrawn.value = 0;
+      return;
+    }
+    const spread = 1 + this.pull * 0.45;
+    const k = 74 - prop.wait * 22;
+    for (const axis of ["x", "y", "z"] as const) {
+      const target = mix(prop.from[axis], prop.place[axis] * (axis === "z" ? 1 : spread), wanted);
+      if (!prop.node.visible) prop.pos[axis] = target;
+      prop.vel[axis] += ((target - prop.pos[axis]) * k - prop.vel[axis] * 11.5) * dt;
+      prop.pos[axis] += prop.vel[axis] * dt;
+    }
+    prop.open += (wanted - prop.open) * (1 - Math.exp(-dt * 9));
+    prop.node.visible = true;
+    const t = this.time + prop.wait * 9 + prop.place.x;
+    const bob = Math.sin(t * 1.1) * prop.float;
+    // nearer things follow the light a little, which gives the room its depth
+    const drift = (prop.place.z + 1) * 0.035;
+    prop.node.position.set(
+      owner.pos.x + prop.pos.x + this.light.x * drift,
+      owner.pos.y - owner.spec.at[1] + prop.pos.y + bob + this.light.y * drift * 0.5,
+      prop.pos.z,
+    );
+    const grown = prop.size * mix(prop.live === "draw" ? 1 : 0.12, 1, prop.open);
+    const breath = prop.live === "breathe" ? Math.sin(t * 2.1) * 0.022 : 0;
+    prop.node.scale.set(grown * (1 - breath * 0.6), grown * (1 + breath), grown);
+    const loose = 1 - prop.open;
+    if (prop.faces) {
+      prop.node.rotation.set(-this.rig.rotation.x * 0.8, -this.rig.rotation.y * 0.8, Math.sin(t * 0.9) * 0.02);
+    } else {
+      prop.node.rotation.set(
+        prop.turn.x + loose * 1.6 * Math.sign(prop.turn.x) + Math.sin(t * 0.7) * prop.float * 0.35,
+        prop.turn.y + loose * 1.9 * Math.sign(prop.turn.y) + Math.cos(t * 0.6) * prop.float * 0.4,
+        prop.turn.z + loose * 1.2 * Math.sign(prop.turn.z),
+      );
+    }
+    const alpha = smooth(prop.open * 2.2);
+    for (const material of prop.materials) {
+      material.uniforms.uAlpha.value = alpha;
+      const drawn = material.uniforms.uDrawn;
+      if (drawn) drawn.value += ((wanted > 0.5 ? 1 : 0) - drawn.value) * (1 - Math.exp(-dt * 1.1));
+    }
+    if (prop.shadow) {
+      const at = prop.node.position;
+      const light = this.shared.uLight.value as THREE.Vector3;
+      const wall = this.wall.position.z + 0.03;
+      const reach = (at.z - wall) / Math.max(4, light.z - at.z);
+      prop.shadow.visible = alpha > 0.02;
+      prop.shadow.position.set(at.x + (at.x - light.x) * reach, at.y + (at.y - light.y) * reach, wall);
+      prop.shadow.scale.set(prop.node.scale.x * (1 + reach), prop.node.scale.y * (1 + reach), 0.001);
+      prop.shadow.rotation.set(0, 0, prop.faces ? 0 : prop.node.rotation.z);
+    }
   }
 
   private paintRoom() {
@@ -434,11 +615,28 @@ export class Studio {
     const from = Math.min(EVENING - 1, Math.floor(s));
     // night falls early, before amber and navy can mix to mud
     const t = from === EVENING - 1 ? smooth((s - from) / 0.55) : smooth(s - from);
-    const { uLow, uHigh, uGlow, uFan } = this.wall.material.uniforms;
+    const { uLow, uHigh, uGlow, uFan, uStars, uNameA, uNameB, uBoxA, uBoxB, uPaintA, uPaintB } = this.wall.material.uniforms;
     (uLow.value as THREE.Vector3).lerpVectors(this.rooms[from].low, this.rooms[from + 1].low, t);
     (uHigh.value as THREE.Vector3).lerpVectors(this.rooms[from].high, this.rooms[from + 1].high, t);
     (uGlow.value as THREE.Vector3).lerpVectors(this.rooms[from].glow, this.rooms[from + 1].glow, t);
     uFan.value = mix(this.rooms[from].fan, this.rooms[from + 1].fan, t);
+    uStars.value = mix(this.rooms[from].stars, this.rooms[from + 1].stars, t);
+
+    // the names cross the wall with the things they belong to, only slower
+    const width = this.renderer.domElement.width;
+    const show = (stop: number, map: THREE.IUniform, box: THREE.IUniform, paint: THREE.IUniform) => {
+      const name = this.names[stop - 1];
+      const away = stop - s;
+      const shown = name ? 1 - smooth((Math.abs(away) - 0.5) / 0.4) : 0;
+      const color = this.rooms[THREE.MathUtils.clamp(stop, 0, EVENING)].name;
+      (paint.value as THREE.Vector4).set(color.x, color.y, color.z, shown);
+      if (!name) return;
+      map.value = name.map;
+      (box.value as THREE.Vector4).copy(name.box);
+      (box.value as THREE.Vector4).x += Math.sign(away) * smooth(Math.abs(away)) * width * 0.9;
+    };
+    show(Math.floor(s), uNameA, uBoxA, uPaintA);
+    show(Math.floor(s) + 1, uNameB, uBoxB, uPaintB);
   }
 
   private draw() {
@@ -452,26 +650,45 @@ export class Studio {
     const far = wide ? Math.min((viewW * 0.345) / 9.8, 0.8) : (viewW * 0.6) / 9.8;
     // the opened card needs room for what is behind it
     const opened = smooth(1 - Math.abs(this.stage - 2)) * (wide ? 0.07 : 0.17);
-    // two rows of phones are taller than one screen
-    const phones = wide ? 0 : smooth(1 - Math.abs(this.stage - LAST_STOP));
-    this.rig.scale.setScalar(mix(near, far, stack) * (1 - opened - phones * 0.1));
+    let size = near * (1 - opened);
+    let height = -0.45;
+    const app = smooth(this.stage - 4);
+    if (wide) {
+      size = mix(size, Math.min(size, 1), app);
+    } else {
+      // between the name above and the words below, whatever the height of the screen
+      const px = this.host.clientHeight / VIEW_H;
+      const tall = mix(6.3, 8.3, app) * px;
+      const top = mix(146, 128, app);
+      const at = THREE.MathUtils.clamp(this.stage, 1, LAST_STOP) - 1;
+      const [now, next] = [this.words[Math.floor(at)] ?? 240, this.words[Math.ceil(at)] ?? 240];
+      const free = window.innerHeight - top - mix(now, next, at % 1) - 44;
+      size = Math.min(size * (1 + app * 0.17), Math.max(0.2, free / tall));
+      const centre = top + size * tall * 0.5 + Math.max(0, free - size * tall) * 0.35;
+      height = VIEW_H / 2 - centre / px + 0.35 * size * app;
+    }
+    this.rig.scale.setScalar(mix(size, far * (1 - opened), stack));
     this.rig.position.set(
       wide ? mix(viewW * 0.17, viewW * 0.215, stack) : 0,
-      wide ? mix(-0.1, -0.35, stack) : VIEW_H * (mix(0.2, 0.17, stack) + phones * 0.02),
+      mix(height, wide ? -0.35 : VIEW_H * 0.17, stack),
       0,
     );
     const sway = Math.sin(this.time * 0.35) * 0.014;
+    const s = THREE.MathUtils.clamp(this.stage, 0, EVENING);
+    const from = Math.min(EVENING - 1, Math.floor(s));
+    const pose = this.rooms[from].pose.map((angle, i) => mix(angle, this.rooms[from + 1].pose[i], smooth(s - from)));
     this.rig.rotation.set(
-      mix(0.1, 0.36, stack) + this.pitch.v,
-      THREE.MathUtils.clamp(mix(-0.3, -0.76, stack) + this.yaw.v + sway, -1.02, 1),
-      0,
+      mix(pose[0], 0.36, stack) + this.pitch.v,
+      THREE.MathUtils.clamp(mix(pose[1], -0.76, stack) + this.yaw.v + sway, -1.02, 1),
+      mix(pose[2], 0, stack),
     );
     this.camera.position.set(0, 0, DISTANCE);
     this.rig.updateMatrixWorld(true);
     this.camera.updateMatrixWorld();
     this.camLocal.copy(this.camera.position);
     this.rig.worldToLocal(this.camLocal);
-    (this.shared.uLight.value as THREE.Vector3).set(this.light.x, this.light.y + 2, 17);
+    const light = (this.shared.uLight.value as THREE.Vector3).set(this.light.x, this.light.y + 2, 17);
+    this.rig.localToWorld(this.lamp.value.copy(light)).sub(this.camera.position);
 
     const wallZ = mix(-7.6, -10.5, stack);
     this.wall.position.z = wallZ;
@@ -500,14 +717,21 @@ export class Studio {
         uniforms.uLamp.value = lit * Math.max(near01 * (1 - stack) * 0.5, sheet.lift * stack * 0.45, evening * 0.8);
         (uniforms.uOffset.value as THREE.Vector3).copy(sheet.pos);
         sheet.mesh.position.copy(sheet.pos);
-        rects[i].set(sheet.pos.x, sheet.pos.y, sheet.half.x, sheet.half.y);
+        const size = mix(1, sheet.spec.shrink ?? 1, stack);
+        sheet.mesh.scale.setScalar(size);
+        uniforms.uSize.value = size;
+        rects[i].set(sheet.pos.x, sheet.pos.y, sheet.half.x * size, sheet.half.y * size);
         gels[i].set(sheet.gel.x, sheet.gel.y, sheet.gel.z, sheet.gel.w * shown);
-        planes[i].set(sheet.pos.z, sheet.spec.radius);
-        return sheet;
+        planes[i].set(sheet.pos.z, sheet.spec.radius * size);
+        return { node: sheet.mesh as THREE.Object3D, z: sheet.pos.z };
       })
-      .sort((a, b) => a.pos.z - b.pos.z)
-      .forEach((sheet, order) => {
-        sheet.mesh.renderOrder = order + 1;
+      .concat(this.props.filter((prop) => prop.node.visible).map((prop) => ({ node: prop.node, z: prop.node.position.z })))
+      .sort((a, b) => a.z - b.z)
+      .forEach(({ node }, order) => {
+        node.renderOrder = order * 4 + 4;
+        node.children.forEach((child, i) => {
+          child.renderOrder = order * 4 + 4 + i;
+        });
       });
 
     this.renderer.render(this.scene, this.camera);
@@ -525,8 +749,10 @@ export class Studio {
   }
 
   dispose() {
+    this.disposed = true;
     this.stop();
     for (const t of this.textures) t.dispose();
+    this.dropProps();
     this.back?.dispose();
     this.scene.traverse((node) => {
       if (node instanceof THREE.Mesh) {
